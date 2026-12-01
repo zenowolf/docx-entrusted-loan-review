@@ -14,7 +14,9 @@ Linux / macOS 用 `bash deploy/install.sh`、`bash deploy/start.sh`。
 
 ## 目录
 
-    index.html app.css app.js   前台：案件列表、建案、上传、结论、14 关、技能配置
+    index.html                  入口 = 工作台（左案件、中原件红框、右 14 关）
+    wb.html                     工作台同源页（index.html 的副本，便于直接引用）
+    审单后台.html app.css app.js 后台页：案件列表、建案、上传、结论、技能配置
     server/                     后端：app.py 路由、api.py 案件、api_ext.py 配置、rules.py 判定、extract.py 抽取、parse.py OCR/解析、store.py 数据层
     deploy/                     部署：schema.sql 建表、init_db.py 初始化、migrate_json.py 迁移、selftest.py 自检、install/start 脚本、nginx 与 systemd 样例
     docs/schema.md              数据表字典
