@@ -1,0 +1,56 @@
+const KEY='elx.mgmt';
+const ORD=["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12","S13","S14"];
+const CARD={
+ S1:["合同字段抽取与证据坐标","抽取与核验",5],S2:["用款申请与提款计划","抽取与核验",6],
+ S3:["交易合同与发票","抽取与核验",6],S4:["受托支付对象核验","抽取与核验",7],
+ S5:["发票查验","抽取与核验",3],S6:["用途合规与禁泛词","判定",5],
+ S7:["金额与方向","判定",6],S8:["日期与期限","判定",7],
+ S9:["交易对手与关联方","判定",6],S10:["累计发放与限额","判定",6],
+ S11:["差异清单","治理与留痕",5],S12:["结论与署名","治理与留痕",7],
+ S13:["抽检与自优化回写","治理与留痕",1],S14:["例外与人工裁决包","治理与留痕",3]};
+const DEF={
+ ver:"2026-12-01.1",
+ thr:{cumLimit:100,diffTol:20,passLine:0,adjReq:true},
+ rules:{},models:[
+ {id:"m1",name:"DeepSeek V3.2",proto:"openai",base:"https://api.example-llm.com/v1",model:"deepseek-chat",
+  key:"sk-••••••••3f9a",temp:0.2,maxTok:4096,timeout:60,retry:2,on:true,st:"ok"},
+ {id:"m2",name:"本地推理 · Qwen2.5-32B",proto:"openai",base:"http://localhost:8000/v1",model:"qwen2.5-32b-instruct",
+  key:"",temp:0,maxTok:8192,timeout:120,retry:1,on:true,st:"ok"},
+ {id:"m3",name:"OpenAI GPT-4.1",proto:"openai",base:"https://api.example-llm.com/v1",model:"gpt-4.1",
+  key:"sk-••••••••7b21",temp:0.1,maxTok:4096,timeout:60,retry:2,on:false,st:"na"}],
+ caps:[
+ {k:"extract",n:"要素抽取",s:"S1–S5",mid:"m1",fb:"m2"},
+ {k:"judge",n:"判据判定",s:"S6–S10",mid:"m1",fb:"m2"},
+ {k:"diff",n:"原文比对",s:"S11",mid:"m2",fb:""},
+ {k:"report",n:"结论生成",s:"S12",mid:"m1",fb:"m2"},
+ {k:"adj",n:"裁决建议",s:"S14",mid:"m1",fb:""}],
+ harness:[
+ {id:"h1",name:"DSH 本机 Harness",kind:"dsh",ep:"stdio://dsh-bot",on:true,caps:"抽取 · 判定",hb:"18 秒前"},
+ {id:"h2",name:"本地 ACP Agent",kind:"acp",ep:"stdio://acp-agent",on:false,caps:"报告生成",hb:"—"}],
+ quota:{qps:4,dayTok:2000000,on:true},
+ cases:[["EL-2026-0417","苏州嘉茂奇通信有限公司","1.00 亿","待审"],
+        ["EL-2026-0409","无锡恒泰实业集团有限公司","6,000 万","待审"],
+        ["EL-2026-0423","苏州嘉茂奇智能装备有限公司","3,000 万","待审"]],
+ src:{},log:[
+ {t:"2026-12-01 18:04",who:"admin",act:"阈值调整",obj:"累计发放上限 110% → 100%",res:"已生效"},
+ {t:"2026-12-01 17:51",who:"admin",act:"模型启用",obj:"本地推理 · Qwen2.5-32B",res:"连通 200 · 412ms"},
+ {t:"2026-12-01 17:22",who:"reviewer",act:"裁决台账导出",obj:"3 条记录",res:"CSV"}]};
+ORD.forEach(function(k){ DEF.rules[k]={on:true,thr:(k==="S10"?100:k==="S11"?20:0)}; });
+let S=null, MOD="ov";
+function ld(){
+ try{ const r=localStorage.getItem(KEY); if(r){ const o=JSON.parse(r); return o; } }catch(e){}
+ return JSON.parse(JSON.stringify(DEF));
+}
+function sv(msg){
+ localStorage.setItem(KEY,JSON.stringify(S));
+ const d=new Date(), p=n=>(n<10?"0":"")+n;
+ document.getElementById("saved").textContent="已保存 "+p(d.getHours())+":"+p(d.getMinutes());
+ if(msg) lg(msg,"","已保存");
+}
+function lg(act,obj,res){
+ const d=new Date(), p=n=>(n<10?"0":"")+n;
+ S.log.unshift({t:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()),
+  who:"admin",act:act,obj:obj||"",res:res||"已生效"});
+ if(S.log.length>200) S.log.length=200;
+}
+function $(id){ return document.getElementById(id); }

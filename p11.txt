@@ -1,10 +1,19 @@
 function ADJ(c){ if(!c.adj) c.adj={}; return c.adj; }
+function sBaseR(c,si){
+ const s=c.stages[si];
+ if(s.c==="S10" && s.r==="pass"){
+  const p=PCT[CASES.indexOf(c)]||0;
+  if(p>cumLimit()) return "fail";
+ }
+ return s.r;
+}
 function effR(c,si){
  const s=c.stages[si],a=ADJ(c)[si];
- if(!a) return s.r;
+ if(!ruleOn(s.c)) return "na";
+ if(!a) return sBaseR(c,si);
  if(a.act==="accepted") return "pass";
  if(a.act==="expert") return "warn";
- return s.r;
+ return sBaseR(c,si);
 }
 function vOf(c){
  const rs=c.stages.map((s,i)=>effR(c,i));
@@ -27,13 +36,14 @@ function rSide(){
  const na=Object.keys(ad).length;
  const prog=c.stages.map((s,i)=>'<i class="'+RCLS[effR(c,i)]+'"></i>').join("");
  const rows=c.stages.map((s,i)=>{
-  const r=effR(c,i),k=RCLS[r],cd=CARDS[s.c],h=s.hits?s.hits.length:0,a=ad[i];
+  const r=effR(c,i),k=RCLS[r],cd=CARDS[s.c],h=s.hits?s.hits.length:0,a=ad[i],off=!ruleOn(s.c);
   const flag=a?'<span class="done">'+(a.act==="accepted"?"已裁决 · 放行":a.act==="expert"?"已升级 · 待专家":"已裁决 · 维持")+'</span>':'';
-  return '<div class="stage" data-s="'+i+'" tabindex="0" role="button" aria-label="'+s.c+' '+cd.n+'，结论 '+RTXT[r]+'">'
+  const offg=off?'<span style="font-size:11px;font-weight:700;color:#7c3aed">后台已停用</span>':'';
+  return '<div class="stage" data-s="'+i+'" tabindex="0" role="button" aria-label="'+s.c+' '+cd.n+'，结论 '+(off?'已停用':RTXT[r])+'">'
    +'<div class="sc s-'+k+'">'+s.c+'</div>'
    +'<div style="flex:1;min-width:0"><div class="nm">'+cd.n+'</div>'
-   +'<div class="ds">'+s.s+'</div>'+(flag?'<div style="margin-top:4px">'+flag+'</div>':'')+'</div>'
-   +'<div class="rt r-'+k+'">'+RTXT[r]+(h?' · '+h+'条':'')+'</div></div>';
+   +'<div class="ds">'+s.s+(off?' · '+offg:'')+'</div>'+(flag?'<div style="margin-top:4px">'+flag+'</div>':'')+'</div>'
+   +'<div class="rt r-'+k+'">'+(off?'已停用':RTXT[r])+(off?'':(h?' · '+h+'条':''))+'</div></div>';
  }).join("");
  const np=pend(c);
  const btn='<button class="cbtn'+(np?' hold':'')+'" onclick="openConcl()">'

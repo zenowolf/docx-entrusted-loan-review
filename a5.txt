@@ -1,0 +1,62 @@
+const NAV=[
+ ["gp","运营"],["ov","概览","◱"],["cs","单据管理","▤"],
+ ["gp","规则与知识"],["rl","规则库","☰"],["sr","原文库","❐"],
+ ["gp","模型与集成"],["md","模型接口","◈"],["cp","能力路由","⇄"],["hs","Harness 集成","⌗"],
+ ["gp","治理"],["aj","裁决台账","✎"],["al","审计日志","⊙"],
+ ["gp","配置"],["st","系统设置","⚙"]];
+const TT={ov:"概览",cs:"单据管理",rl:"规则库",sr:"原文库",md:"模型接口",cp:"能力路由",hs:"Harness 集成",aj:"裁决台账",al:"审计日志",st:"系统设置"};
+const SUB={ov:"配置、阈值与运行状态一屏总览",cs:"在审与已归档单据",rl:"14 关技能卡逐关启停与阈值",
+ sr:"样本原文库的核验状态",md:"模型能力接入与连通性",cp:"审单环节到模型的分配",
+ hs:"外部 Harness 与 Agent 的接入",aj:"人工裁决留痕与导出",al:"后台操作审计",st:"通过线、容差与数据维护"};
+function nav(){
+ $("nav").innerHTML=NAV.map(function(x){
+  if(x[0]==="gp") return '<div class="gp">'+x[1]+'</div>';
+  const b=x[0]==="md"?'<span class="bd">'+S.models.filter(m=>m.on).length+'</span>':"";
+  return '<div class="nv'+(MOD===x[0]?" on":"")+'" data-m="'+x[0]+'">'
+   +'<span class="ic"></span><span>'+x[1]+'</span>'+b+'</div>';
+ }).join("");
+ $("ttl").textContent=TT[MOD]; $("sub").textContent=SUB[MOD];
+}
+function go(m){ MOD=m; nav(); render(); $("v").scrollTop=0; }
+function render(){
+ if(MOD==="ov") vOv();
+ else if(MOD==="cs") vCs();
+ else if(MOD==="rl") vRl();
+ else if(MOD==="sr") vSr();
+ else if(MOD==="md") vMd();
+ else if(MOD==="cp") vCp();
+ else if(MOD==="hs") vHs();
+ else if(MOD==="aj") vAj();
+ else if(MOD==="al") vAl();
+ else if(MOD==="st") vSt();
+}
+function K(l,n,f,c){ return '<div class="k '+(c||"")+'"><div class="l">'+l+'</div><div class="n">'+n
+ +'</div><div class="f">'+(f||"")+'</div></div>'; }
+function vOv(){
+ const onR=ORD.filter(k=>S.rules[k].on).length;
+ const onM=S.models.filter(m=>m.on).length;
+ const okM=S.models.filter(m=>m.st==="ok").length;
+ const onH=S.harness.filter(h=>h.on).length;
+ const ad=(JSON.parse(localStorage.getItem("elx.adj")||"[]")).length;
+ let h='<div class="kpi">'
+  +K("在审单据",S.cases.length,"含 1 单转人工","v")
+  +K("启用规则",onR+'<small>/ 14</small>',"共 73 条判据","g")
+  +K("模型可用",okM+'<small>/ '+S.models.length+'</small>',"已启用 "+onM+' 个',"g")
+  +K("在线 Harness",onH+'<small>/ '+S.harness.length+'</small>',"心跳正常","w")+'</div>';
+ h+='<div class="cd" style="margin-top:14px"><div class="cdh"><h2>生效阈值</h2>'
+  +'<span class="ds">前台按此口径判单</span><div class="r"><button class="bt sm" data-go="st">去调整</button></div></div>'
+  +'<div class="cdb"><table><tr><th style="width:30%">口径</th><th style="width:22%">当前值</th><th>说明</th></tr>'
+  +'<tr><td>累计发放上限</td><td class="mn24">'+S.thr.cumLimit+'%</td><td class="mn2">累计已发 ÷ 合同额超过此值判退回</td></tr>'
+  +'<tr><td>差异容差</td><td class="mn24">'+S.thr.diffTol+' 万</td><td class="mn2">合同、发票、流水三者金额差异超过此值入差异清单</td></tr>'
+  +'<tr><td>人工裁决必填</td><td>'+(S.thr.adjReq?'<span class="tg t-ok">已开启</span>':'<span class="tg t-na">已关闭</span>')+'</td><td class="mn2">存在未裁决的退回或转人工关时，不得签署</td></tr>'
+  +'</table></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>规则启用率</h2><span class="ds">'+onR+' / 14 关</span></div>'
+  +'<div class="cdb"><div class="bar"><i style="width:'+Math.round(onR/14*100)+'%"></i></div>'
+  +'<div style="font-size:12px;color:var(--mut);margin-top:8px">停用的关在前台显示「已停用（后台）」并按不适用跳过，不参与结论。</div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>最近操作</h2><div class="r"><button class="bt sm" data-go="al">全部日志</button></div></div>'
+  +'<div class="cdb"><div class="lg2">'+S.log.slice(0,6).map(function(x){
+   return '<div><span class="t">'+x.t+'</span> <span class="a">'+x.who+'</span> '+x.act
+    +(x.obj?' · '+x.obj:'')+' <span class="t">'+x.res+'</span></div>'; }).join("")+'</div></div></div>';
+ h+='<div class="note v" style="margin-top:14px"><b>前后台联动：</b>本页所有改动即时写入本机配置，前台审单台下次打开或刷新即按新口径判单；前台的人工裁决会回流到「裁决台账」。当前配置版本 <b>'+S.ver+'</b>。</div>';
+ $("v").innerHTML=h;
+}

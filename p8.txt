@@ -12,13 +12,33 @@ const DOCS=[
 let cur=0;
 const $=id=>document.getElementById(id);
 const PCT=[180,100,40];
+const MKEY="elx.mgmt";
+let MCFG=null;
+function mcfg(){
+ if(MCFG) return MCFG;
+ try{ MCFG=JSON.parse(localStorage.getItem(MKEY)||"null"); }catch(e){ MCFG=null; }
+ return MCFG||{};
+}
+function ruleOn(k){ const r=mcfg().rules; return !(r&&r[k]&&r[k].on===false); }
+function cumLimit(){ const t=mcfg().thr; return (t&&t.cumLimit)?+t.cumLimit:100; }
+function mver(){ return mcfg().ver||"—"; }
+function pushAdj(cs,st,act,at){
+ let L=[];
+ try{ L=JSON.parse(localStorage.getItem("elx.adj")||"[]"); }catch(e){ L=[]; }
+ L.unshift({case:cs,stage:st,act:act,at:at,who:"审单员"});
+ if(L.length>300) L.length=300;
+ localStorage.setItem("elx.adj",JSON.stringify(L));
+}
 function rTop(){
  const c=CASES[cur],v=vOf(c);
  $("topmeta").innerHTML='<span>单号 <b>'+c.id+'</b></span><span>委托人 <b>'+c.client+'</b></span>'
-  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>';
+  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>'
+  +'<span>生效配置 <b>'+mver()+'</b></span>';
  const cls=v==="pass"?"p-ok":v==="fail"?"p-bad":"p-warn";
  const tx=v==="pass"?"建议通过":v==="fail"?"控制项退回":"转人工裁决";
- $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>';
+ $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>'
+  +'<a href="审单后台.html" style="margin-left:10px;font-size:12px;font-weight:600;color:#7c3aed;'
+  +'text-decoration:none;border:1px solid #ddd6fe;background:#f5f3ff;padding:3px 10px;border-radius:999px">后台管理</a>';
 }
 function rQueue(){
  $("qlist").innerHTML=CASES.map((c,i)=>{

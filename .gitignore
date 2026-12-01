@@ -5,3 +5,7 @@ neutralize.py
 mk_ux.py
 mk_ux2.py
 *.bak
+*.bak.html
+_admin.js
+_front.js
+_seed.html

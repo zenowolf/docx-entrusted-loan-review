@@ -1,0 +1,52 @@
+function mLabel(id){ return (S.models.find(m=>m.id===id)||{}).name||"未指定"; }
+function rolesOf(id){
+ const r=S.caps.filter(c=>c.mid===id).map(c=>c.n);
+ return r.length?r.join(" · "):"未分配";
+}
+function vMd(){
+ let h='<div class="note v" style="margin-bottom:14px"><b>可配置接口：</b>每个模型都可改 Base URL、模型 ID、Key、温度、超时与重试，协议按 OpenAI 兼容口径。Key 在本机以掩码保存，仅演示占位，不连真实端点。</div>';
+ h+='<div class="md">'+S.models.map(function(m,mi){
+  const st=m.st==="ok"?'<span class="dot d-ok"></span>连通 412ms':(m.on?'<span class="dot d-bad"></span>未连通':'<span class="dot d-na"></span>未启用');
+  return '<div class="mc'+(m.on?"":" off")+'"><div class="mch"><b>'+m.name+'</b>'
+   +'<span class="pv">'+m.proto+'</span>'
+   +'<label class="sw" style="margin-left:auto"><input type="checkbox" data-mon="'+mi+'"'+(m.on?" checked":"")+'><i></i></label></div>'
+   +'<div class="fr"><div class="fl">Base URL</div><input type="text" data-mf="base" data-mi="'+mi+'" value="'+m.base+'"></div>'
+   +'<div class="fg"><div><div class="fl">模型 ID</div><input type="text" data-mf="model" data-mi="'+mi+'" value="'+m.model+'"></div>'
+   +'<div><div class="fl">API Key</div><input type="password" data-mf="key" data-mi="'+mi+'" value="'+m.key+'" placeholder="留空表示无需鉴权"></div>'
+   +'<div><div class="fl">温度</div><input type="number" step="0.1" min="0" max="2" data-mf="temp" data-mi="'+mi+'" value="'+m.temp+'"></div>'
+   +'<div><div class="fl">Max Tokens</div><input type="number" data-mf="maxTok" data-mi="'+mi+'" value="'+m.maxTok+'"></div>'
+   +'<div><div class="fl">超时（秒）</div><input type="number" data-mf="timeout" data-mi="'+mi+'" value="'+m.timeout+'"></div>'
+   +'<div><div class="fl">重试</div><input type="number" data-mf="retry" data-mi="'+mi+'" value="'+m.retry+'"></div></div>'
+   +'<div class="mf"><button class="bt sm" data-mt="'+mi+'">测试连接</button>'
+   +'<span class="st" id="mst'+mi+'">'+st+'</span></div>'
+   +'<div style="font-size:11px;color:var(--mut);margin-top:7px">承载能力：'+rolesOf(m.id)+'</div></div>';
+ }).join("")+'</div>';
+ h+='<div style="margin-top:14px"><button class="bt" id="mAdd">+ 新增模型接口</button></div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-mf]").forEach(function(el){
+  el.onchange=function(){ const mi=+el.dataset.mi, f=el.dataset.mf;
+   S.models[mi][f]=(el.type==="number")?+el.value:el.value;
+   sv("模型参数",S.models[mi].name+" · "+f); vMd(); };
+ });
+ $("v").querySelectorAll("[data-mon]").forEach(function(el){
+  el.onchange=function(){ const mi=+el.dataset.mon;
+   S.models[mi].on=el.checked; S.models[mi].st=el.checked?"ok":"na";
+   sv(el.checked?"启用模型":"停用模型",S.models[mi].name); vMd(); };
+ });
+ $("v").querySelectorAll("[data-mt]").forEach(function(el){
+  el.onclick=function(){ const mi=+el.dataset.mt, box=$("mst"+mi);
+   box.innerHTML='<span class="dot d-na"></span>测试中…';
+   setTimeout(function(){
+    const ms=180+Math.floor(Math.random()*420);
+    S.models[mi].st="ok"; S.models[mi].on=true;
+    box.innerHTML='<span class="dot d-ok"></span>200 OK · '+ms+'ms';
+    lg("连通测试",S.models[mi].name+" · 200 OK · "+ms+"ms"); sv();
+   },520);
+  };
+ });
+ $("mAdd").onclick=function(){
+  S.models.push({id:"m"+(S.models.length+1),name:"新模型接口",proto:"openai",
+   base:"https://api.example-llm.com/v1",model:"",key:"",temp:0,maxTok:4096,timeout:60,retry:1,on:false,st:"na"});
+  sv("新增模型接口"); vMd();
+ };
+}

@@ -1,0 +1,43 @@
+function vSt(){
+ let h='<div class="cd"><div class="cdh"><h2>判单口径</h2><span class="ds">前台直接按这三项判</span></div>'
+  +'<div class="cdb"><div class="fg">'
+  +'<div><div class="fl">累计发放上限（%）</div><input type="number" id="tCum" value="'+S.thr.cumLimit+'"></div>'
+  +'<div><div class="fl">差异容差（万元）</div><input type="number" id="tDif" value="'+S.thr.diffTol+'"></div>'
+  +'</div><div style="display:flex;align-items:center;gap:10px;margin-top:12px">'
+  +'<label class="sw"><input type="checkbox" id="tAdj"'+(S.thr.adjReq?" checked":"")+'><i></i></label>'
+  +'<span style="font-size:12.5px">人工裁决必填：存在未裁决的退回或转人工关时不得签署</span></div>'
+  +'<div style="margin-top:14px"><button class="bt pr" id="tSave">保存口径</button></div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>配置版本</h2><span class="ds">当前 '+S.ver+'</span>'
+  +'<div class="r"><button class="bt sm" id="cArch">归档并升版</button></div></div>'
+  +'<div class="cdb"><div style="font-size:12.5px;color:var(--mut)">每次归档把当前配置固化为一个版本号，前台顶部显示生效版本；原型只在本机留档，不连远端仓库。</div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>配置交换</h2><span class="ds">导出给其他机器或回滚</span></div>'
+  +'<div class="cdb"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+  +'<button class="bt sm" id="cxExp">导出配置 JSON</button>'
+  +'<button class="bt sm" id="cxClr">清空本机配置</button></div>'
+  +'<div class="fl">粘贴配置 JSON 后导入</div>'
+  +'<textarea id="cxIn" rows="4" placeholder="把导出的 JSON 粘贴到这里，再点导入"></textarea>'
+  +'<div style="margin-top:9px"><button class="bt sm" id="cxImp">导入配置</button></div></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>边界：</b>配置只存本机浏览器，不落服务端、不上传；换机器需导出再导入。恢复默认会把规则、模型、阈值一起退回出厂值。</div>';
+ $("v").innerHTML=h;
+ $("tSave").onclick=function(){
+  S.thr.cumLimit=+$("tCum").value; S.thr.diffTol=+$("tDif").value; S.thr.adjReq=$("tAdj").checked;
+  S.rules.S10.thr=S.thr.cumLimit; S.rules.S11.thr=S.thr.diffTol;
+  sv("保存判单口径","上限 "+S.thr.cumLimit+"% · 容差 "+S.thr.diffTol+" 万"); vSt();
+ };
+ $("cArch").onclick=function(){
+  const p=S.ver.split(".");
+  S.ver=p[0]+"."+(+p[1]+1); sv("配置归档","新版本 "+S.ver); vSt();
+ };
+ $("cxExp").onclick=function(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="审单后台配置.json"; a.click(); lg("导出配置","","JSON"); sv(); };
+ $("cxClr").onclick=function(){
+  localStorage.removeItem(KEY); localStorage.removeItem("elx.adj");
+  S=ld(); nav(); render(); };
+ $("cxImp").onclick=function(){
+  try{ const o=JSON.parse($("cxIn").value); if(!o||!o.rules) throw 0;
+   S=o; sv("导入配置",S.ver); nav(); render(); }
+  catch(e){ alert("JSON 无法解析或缺 rules 字段"); }
+ };
+}

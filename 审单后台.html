@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>委托贷款审单台 · 管理后台</title>
+<style>
+:root{--red:#DB0011;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f3f4f6;--card:#fff;
+--ok:#0B7A53;--bad:#C8102E;--warn:#B45309;--na:#9ca3af;--acc:#7c3aed;--acc2:#f5f3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+.app{display:flex;height:100vh}
+.sb{width:238px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.lg{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.lg b{font-size:15px;letter-spacing:.3px}
+.lg b i{color:var(--red);font-style:normal}
+.lg span{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+nav{flex:1;overflow-y:auto;padding:8px 8px 10px}
+nav .gp{font-size:10.5px;font-weight:700;color:var(--na);letter-spacing:.8px;padding:10px 10px 5px}
+.nv{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;font-size:13px;color:#374151;cursor:pointer;margin-bottom:1px}
+.nv:hover{background:#f9fafb}
+.nv.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.nv .ic{width:5px;height:5px;border-radius:50%;background:#d1d5db;flex-shrink:0;margin:0 6px 0 3px}
+.nv.on .ic{background:var(--acc)}
+.nv .bd{margin-left:auto;font-size:10.5px;padding:1px 6px;border-radius:999px;background:#f3f4f6;color:var(--mut)}
+.nv.on .bd{background:#ede9fe;color:var(--acc)}
+.sbf{padding:11px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);line-height:1.9}
+.sbf a{color:var(--acc);text-decoration:none}
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.hd{background:#fff;border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.hd h1{font-size:16px;font-weight:700;letter-spacing:.2px}
+.hd .sb2{font-size:12px;color:var(--mut);padding-top:2px}
+.hdr{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.ct{flex:1;overflow-y:auto;padding:18px 22px 40px}
+.ct::-webkit-scrollbar,.sb::-webkit-scrollbar,nav::-webkit-scrollbar{width:8px}
+.ct::-webkit-scrollbar-thumb,.sb::-webkit-scrollbar-thumb,nav::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px}
+</style>
+<style>
+.cd{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.cd+.cd,.gr+.gr,.cd+.gr,.gr+.cd{margin-top:14px}
+.cdh{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.cdh h2{font-size:13.5px;font-weight:700}
+.cdh .ds{font-size:11.5px;color:var(--mut)}
+.cdh .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.cdb{padding:14px 16px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.k .l{font-size:11.5px;color:var(--mut);letter-spacing:.2px}
+.k .n{font-size:25px;font-weight:700;letter-spacing:-.5px;margin-top:3px;line-height:1.15}
+.k .n small{font-size:12px;font-weight:600;color:var(--mut);margin-left:4px}
+.k .f{font-size:11.5px;color:var(--mut);margin-top:3px}
+.k.g{border-left:3px solid var(--ok)}
+.k.r{border-left:3px solid var(--bad)}
+.k.w{border-left:3px solid var(--warn)}
+.k.v{border-left:3px solid var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.4px;
+padding:9px 10px;border-bottom:1px solid var(--line);background:#fafafa;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f1f2f4;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td .mn2{font-size:11px;color:var(--mut);font-weight:400}
+.mn24{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.tg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.t-ok{color:var(--ok);border-color:#bfe3d6;background:#f0faf6}
+.t-bad{color:var(--bad);border-color:#f5c2cd;background:#fdf2f4}
+.t-warn{color:var(--warn);border-color:#f0dcb5;background:#fffaf0}
+.t-na{color:var(--mut);border-color:#e5e7eb;background:#f9fafb}
+.t-acc{color:var(--acc);border-color:#ddd6fe;background:var(--acc2)}
+.sw{position:relative;display:inline-block;width:38px;height:21px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#d1d5db;border-radius:999px;transition:.16s;cursor:pointer}
+.sw i:before{content:"";position:absolute;width:17px;height:17px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.16s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i:before{transform:translateX(17px)}
+input[type=text],input[type=number],input[type=password],select,textarea{
+font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+input:disabled,select:disabled{background:#f9fafb;color:var(--mut)}
+.bt{font:inherit;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:6px;border:1px solid var(--line);
+background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.bt:hover{background:#f9fafb}
+.bt.pr{background:var(--acc);border-color:var(--acc);color:#fff}
+.bt.pr:hover{background:#6d28d9}
+.bt.dg{color:var(--bad);border-color:#f5c2cd}
+.bt.dg:hover{background:#fdf2f4}
+.bt.sm{padding:3px 9px;font-size:11.5px}
+</style>
+<style>
+.md{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:13px}
+.mc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 15px}
+.mc.off{opacity:.62;background:#fafafa}
+.mch{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.mch b{font-size:13.5px}
+.mch .pv{font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg.l1{grid-template-columns:1fr}
+.fl{font-size:11px;color:var(--mut);margin-bottom:3px;letter-spacing:.2px}
+.fr{margin-bottom:9px}
+.mf{display:flex;gap:7px;align-items:center;margin-top:11px;padding-top:11px;border-top:1px solid #f1f2f4}
+.mf .st{font-size:11.5px;color:var(--mut);margin-left:auto}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.d-ok{background:var(--ok)}.d-bad{background:var(--bad)}.d-na{background:var(--na)}
+.note{font-size:12px;color:#4b5563;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 13px;line-height:1.65}
+.note b{color:#92400e}
+.note.v{background:var(--acc2);border-color:#ddd6fe;color:#4c1d95}
+.note.v b{color:#4c1d95}
+.empt{text-align:center;padding:34px 16px;color:var(--mut);font-size:12.5px}
+.stg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.stg .lb{font-size:11.5px;color:var(--mut)}
+.bar{height:6px;background:#f1f2f4;border-radius:3px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.lg2{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.85;color:#374151;max-height:290px;overflow-y:auto}
+.lg2 .t{color:var(--na)}
+.lg2 .a{color:var(--acc)}
+</style>
+</head><body>
+<div class="app">
+<aside class="sb">
+  <div class="lg"><b>审单后台 <i>·</i> 管理台</b><span>DocX 文鉴 · 委托贷款审单</span></div>
+  <nav id="nav"></nav>
+  <div class="sbf">配置版本 <span id="ver" class="mn24">—</span><br>
+    <a href="委托贷款审单台.html">← 返回前台审单台</a></div>
+</aside>
+<main class="mn">
+  <header class="hd">
+    <h1 id="ttl">概览</h1>
+    <div class="sb2" id="sub"></div>
+    <div class="hdr"><span id="saved"></span>
+      <button class="bt sm" id="btnRst">恢复默认</button></div>
+  </header>
+  <div class="ct" id="v"></div>
+</main>
+</div>
+<script>
+const KEY='elx.mgmt';
+const ORD=["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12","S13","S14"];
+const CARD={
+ S1:["合同字段抽取与证据坐标","抽取与核验",5],S2:["用款申请与提款计划","抽取与核验",6],
+ S3:["交易合同与发票","抽取与核验",6],S4:["受托支付对象核验","抽取与核验",7],
+ S5:["发票查验","抽取与核验",3],S6:["用途合规与禁泛词","判定",5],
+ S7:["金额与方向","判定",6],S8:["日期与期限","判定",7],
+ S9:["交易对手与关联方","判定",6],S10:["累计发放与限额","判定",6],
+ S11:["差异清单","治理与留痕",5],S12:["结论与署名","治理与留痕",7],
+ S13:["抽检与自优化回写","治理与留痕",1],S14:["例外与人工裁决包","治理与留痕",3]};
+const DEF={
+ ver:"2026-12-01.1",
+ thr:{cumLimit:100,diffTol:20,passLine:0,adjReq:true},
+ rules:{},models:[
+ {id:"m1",name:"DeepSeek V3.2",proto:"openai",base:"https://api.example-llm.com/v1",model:"deepseek-chat",
+  key:"sk-••••••••3f9a",temp:0.2,maxTok:4096,timeout:60,retry:2,on:true,st:"ok"},
+ {id:"m2",name:"本地推理 · Qwen2.5-32B",proto:"openai",base:"http://localhost:8000/v1",model:"qwen2.5-32b-instruct",
+  key:"",temp:0,maxTok:8192,timeout:120,retry:1,on:true,st:"ok"},
+ {id:"m3",name:"OpenAI GPT-4.1",proto:"openai",base:"https://api.example-llm.com/v1",model:"gpt-4.1",
+  key:"sk-••••••••7b21",temp:0.1,maxTok:4096,timeout:60,retry:2,on:false,st:"na"}],
+ caps:[
+ {k:"extract",n:"要素抽取",s:"S1–S5",mid:"m1",fb:"m2"},
+ {k:"judge",n:"判据判定",s:"S6–S10",mid:"m1",fb:"m2"},
+ {k:"diff",n:"原文比对",s:"S11",mid:"m2",fb:""},
+ {k:"report",n:"结论生成",s:"S12",mid:"m1",fb:"m2"},
+ {k:"adj",n:"裁决建议",s:"S14",mid:"m1",fb:""}],
+ harness:[
+ {id:"h1",name:"DSH 本机 Harness",kind:"dsh",ep:"stdio://dsh-bot",on:true,caps:"抽取 · 判定",hb:"18 秒前"},
+ {id:"h2",name:"本地 ACP Agent",kind:"acp",ep:"stdio://acp-agent",on:false,caps:"报告生成",hb:"—"}],
+ quota:{qps:4,dayTok:2000000,on:true},
+ cases:[["EL-2026-0417","苏州嘉茂奇通信有限公司","1.00 亿","待审"],
+        ["EL-2026-0409","无锡恒泰实业集团有限公司","6,000 万","待审"],
+        ["EL-2026-0423","苏州嘉茂奇智能装备有限公司","3,000 万","待审"]],
+ src:{},log:[
+ {t:"2026-12-01 18:04",who:"admin",act:"阈值调整",obj:"累计发放上限 110% → 100%",res:"已生效"},
+ {t:"2026-12-01 17:51",who:"admin",act:"模型启用",obj:"本地推理 · Qwen2.5-32B",res:"连通 200 · 412ms"},
+ {t:"2026-12-01 17:22",who:"reviewer",act:"裁决台账导出",obj:"3 条记录",res:"CSV"}]};
+ORD.forEach(function(k){ DEF.rules[k]={on:true,thr:(k==="S10"?100:k==="S11"?20:0)}; });
+let S=null, MOD="ov";
+function ld(){
+ try{ const r=localStorage.getItem(KEY); if(r){ const o=JSON.parse(r); return o; } }catch(e){}
+ return JSON.parse(JSON.stringify(DEF));
+}
+function sv(msg){
+ localStorage.setItem(KEY,JSON.stringify(S));
+ const d=new Date(), p=n=>(n<10?"0":"")+n;
+ document.getElementById("saved").textContent="已保存 "+p(d.getHours())+":"+p(d.getMinutes());
+ if(msg) lg(msg,"","已保存");
+}
+function lg(act,obj,res){
+ const d=new Date(), p=n=>(n<10?"0":"")+n;
+ S.log.unshift({t:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()),
+  who:"admin",act:act,obj:obj||"",res:res||"已生效"});
+ if(S.log.length>200) S.log.length=200;
+}
+function $(id){ return document.getElementById(id); }
+const NAV=[
+ ["gp","运营"],["ov","概览","◱"],["cs","单据管理","▤"],
+ ["gp","规则与知识"],["rl","规则库","☰"],["sr","原文库","❐"],
+ ["gp","模型与集成"],["md","模型接口","◈"],["cp","能力路由","⇄"],["hs","Harness 集成","⌗"],
+ ["gp","治理"],["aj","裁决台账","✎"],["al","审计日志","⊙"],
+ ["gp","配置"],["st","系统设置","⚙"]];
+const TT={ov:"概览",cs:"单据管理",rl:"规则库",sr:"原文库",md:"模型接口",cp:"能力路由",hs:"Harness 集成",aj:"裁决台账",al:"审计日志",st:"系统设置"};
+const SUB={ov:"配置、阈值与运行状态一屏总览",cs:"在审与已归档单据",rl:"14 关技能卡逐关启停与阈值",
+ sr:"样本原文库的核验状态",md:"模型能力接入与连通性",cp:"审单环节到模型的分配",
+ hs:"外部 Harness 与 Agent 的接入",aj:"人工裁决留痕与导出",al:"后台操作审计",st:"通过线、容差与数据维护"};
+function nav(){
+ $("nav").innerHTML=NAV.map(function(x){
+  if(x[0]==="gp") return '<div class="gp">'+x[1]+'</div>';
+  const b=x[0]==="md"?'<span class="bd">'+S.models.filter(m=>m.on).length+'</span>':"";
+  return '<div class="nv'+(MOD===x[0]?" on":"")+'" data-m="'+x[0]+'">'
+   +'<span class="ic"></span><span>'+x[1]+'</span>'+b+'</div>';
+ }).join("");
+ $("ttl").textContent=TT[MOD]; $("sub").textContent=SUB[MOD];
+}
+function go(m){ MOD=m; nav(); render(); $("v").scrollTop=0; }
+function render(){
+ if(MOD==="ov") vOv();
+ else if(MOD==="cs") vCs();
+ else if(MOD==="rl") vRl();
+ else if(MOD==="sr") vSr();
+ else if(MOD==="md") vMd();
+ else if(MOD==="cp") vCp();
+ else if(MOD==="hs") vHs();
+ else if(MOD==="aj") vAj();
+ else if(MOD==="al") vAl();
+ else if(MOD==="st") vSt();
+}
+function K(l,n,f,c){ return '<div class="k '+(c||"")+'"><div class="l">'+l+'</div><div class="n">'+n
+ +'</div><div class="f">'+(f||"")+'</div></div>'; }
+function vOv(){
+ const onR=ORD.filter(k=>S.rules[k].on).length;
+ const onM=S.models.filter(m=>m.on).length;
+ const okM=S.models.filter(m=>m.st==="ok").length;
+ const onH=S.harness.filter(h=>h.on).length;
+ const ad=(JSON.parse(localStorage.getItem("elx.adj")||"[]")).length;
+ let h='<div class="kpi">'
+  +K("在审单据",S.cases.length,"含 1 单转人工","v")
+  +K("启用规则",onR+'<small>/ 14</small>',"共 73 条判据","g")
+  +K("模型可用",okM+'<small>/ '+S.models.length+'</small>',"已启用 "+onM+' 个',"g")
+  +K("在线 Harness",onH+'<small>/ '+S.harness.length+'</small>',"心跳正常","w")+'</div>';
+ h+='<div class="cd" style="margin-top:14px"><div class="cdh"><h2>生效阈值</h2>'
+  +'<span class="ds">前台按此口径判单</span><div class="r"><button class="bt sm" data-go="st">去调整</button></div></div>'
+  +'<div class="cdb"><table><tr><th style="width:30%">口径</th><th style="width:22%">当前值</th><th>说明</th></tr>'
+  +'<tr><td>累计发放上限</td><td class="mn24">'+S.thr.cumLimit+'%</td><td class="mn2">累计已发 ÷ 合同额超过此值判退回</td></tr>'
+  +'<tr><td>差异容差</td><td class="mn24">'+S.thr.diffTol+' 万</td><td class="mn2">合同、发票、流水三者金额差异超过此值入差异清单</td></tr>'
+  +'<tr><td>人工裁决必填</td><td>'+(S.thr.adjReq?'<span class="tg t-ok">已开启</span>':'<span class="tg t-na">已关闭</span>')+'</td><td class="mn2">存在未裁决的退回或转人工关时，不得签署</td></tr>'
+  +'</table></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>规则启用率</h2><span class="ds">'+onR+' / 14 关</span></div>'
+  +'<div class="cdb"><div class="bar"><i style="width:'+Math.round(onR/14*100)+'%"></i></div>'
+  +'<div style="font-size:12px;color:var(--mut);margin-top:8px">停用的关在前台显示「已停用（后台）」并按不适用跳过，不参与结论。</div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>最近操作</h2><div class="r"><button class="bt sm" data-go="al">全部日志</button></div></div>'
+  +'<div class="cdb"><div class="lg2">'+S.log.slice(0,6).map(function(x){
+   return '<div><span class="t">'+x.t+'</span> <span class="a">'+x.who+'</span> '+x.act
+    +(x.obj?' · '+x.obj:'')+' <span class="t">'+x.res+'</span></div>'; }).join("")+'</div></div></div>';
+ h+='<div class="note v" style="margin-top:14px"><b>前后台联动：</b>本页所有改动即时写入本机配置，前台审单台下次打开或刷新即按新口径判单；前台的人工裁决会回流到「裁决台账」。当前配置版本 <b>'+S.ver+'</b>。</div>';
+ $("v").innerHTML=h;
+}
+const CSST=["待审","审核中","转人工","已通过","已退回","已归档"];
+function vCs(){
+ let h='<div class="cd"><div class="cdh"><h2>单据列表</h2><span class="ds">共 '+S.cases.length+' 单</span>'
+  +'<div class="r"><button class="bt sm" id="csvNew">新增单据</button>'
+  +'<button class="bt sm dg" id="csvRst">重置为初始三单</button></div></div>'
+  +'<div class="cdb" style="padding:0"><table><tr><th>单号</th><th>委托人</th><th>合同额</th><th style="width:132px">状态</th><th style="width:88px">操作</th></tr>';
+ h+=S.cases.map(function(c,i){
+  return '<tr><td class="mn24">'+c[0]+'</td><td>'+c[1]+'</td><td class="mn24">'+c[2]+'</td>'
+   +'<td><select data-cs="'+i+'">'+CSST.map(function(s){
+      return '<option'+(s===c[3]?" selected":"")+'>'+s+'</option>'; }).join("")+'</select></td>'
+   +'<td><button class="bt sm" data-csv="'+i+'">查看</button></td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>边界：</b>原型中的单据为虚构样本，新增与状态变更只写本机配置，不连任何业务系统；「查看」回到前台对应单号。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-cs]").forEach(function(el){
+  el.onchange=function(){ const i=+el.dataset.cs; S.cases[i][3]=el.value; sv("单据状态"); vCs(); };
+ });
+ $("v").querySelectorAll("[data-csv]").forEach(function(el){
+  el.onclick=function(){ location.href="委托贷款审单台.html"; };
+ });
+ $("csvNew").onclick=function(){
+  const n="EL-2026-"+String(500+S.cases.length);
+  S.cases.push([n,"（待补录委托人）","—","待审"]); sv("新增单据",n); vCs();
+ };
+ $("csvRst").onclick=function(){
+  S.cases=JSON.parse(JSON.stringify(DEF.cases)); sv("单据重置"); vCs();
+ };
+}
+let RFIL="全部";
+function vRl(){
+ const gs=["全部","抽取与核验","判定","治理与留痕"];
+ const onR=ORD.filter(k=>S.rules[k].on).length;
+ let h='<div class="cd"><div class="cdh"><h2>14 关技能卡</h2><span class="ds">启用 '+onR+' 关</span>'
+  +'<div class="r"><button class="bt sm" id="rlAll">全部启用</button>'
+  +'<button class="bt sm" id="rlNon">全部停用</button></div></div><div class="cdb">'
+  +'<div class="stg"><span class="lb">分组</span>'+gs.map(function(g){
+     return '<button class="bt sm'+(RFIL===g?" pr":"")+'" data-rf="'+g+'">'+g+'</button>'; }).join("")+'</div>'
+  +'<table><tr><th style="width:58px">关</th><th>名称</th><th style="width:104px">分组</th><th style="width:70px">判据</th>'
+  +'<th style="width:76px">启用</th><th style="width:150px">阈值</th></tr>';
+ h+=ORD.filter(k=>RFIL==="全部"||CARD[k][1]===RFIL).map(function(k){
+  const r=S.rules[k];
+  let th="—";
+  if(k==="S10") th='<div style="display:flex;align-items:center;gap:5px"><input type="number" data-rth="'+k+'" value="'+r.thr+'" style="width:64px"><span style="font-size:11.5px;color:var(--mut)">%</span></div>';
+  else if(k==="S11") th='<div style="display:flex;align-items:center;gap:5px"><input type="number" data-rth="'+k+'" value="'+r.thr+'" style="width:64px"><span style="font-size:11.5px;color:var(--mut)">万</span></div>';
+  return '<tr'+(r.on?"":' style="background:#fafafa;color:#9ca3af"')+'><td class="mn24">'+k+'</td>'
+   +'<td>'+CARD[k][0]+'</td><td class="mn2">'+CARD[k][1]+'</td><td class="mn2">'+CARD[k][2]+' 条</td>'
+   +'<td><label class="sw"><input type="checkbox" data-ron="'+k+'"'+(r.on?" checked":"")+'><i></i></label></td>'
+   +'<td>'+th+'</td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>联动：</b>停用某关后，前台右栏该关显示「已停用（后台）」并按不适用跳过；S10 阈值低于当前累计比例时，前台结论会转为退回。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-rf]").forEach(function(el){
+  el.onclick=function(){ RFIL=el.dataset.rf; vRl(); };
+ });
+ $("v").querySelectorAll("[data-ron]").forEach(function(el){
+  el.onchange=function(){ const k=el.dataset.ron;
+   S.rules[k].on=el.checked; sv((el.checked?"启用 ":"停用 ")+k); vRl(); };
+ });
+ $("v").querySelectorAll("[data-rth]").forEach(function(el){
+  el.onchange=function(){ const k=el.dataset.rth, v=+el.value;
+   S.rules[k].thr=v;
+   if(k==="S10") S.thr.cumLimit=v; if(k==="S11") S.thr.diffTol=v;
+   sv(k+" 阈值", k+"=" + v); vRl(); };
+ });
+ $("rlAll").onclick=function(){ ORD.forEach(k=>S.rules[k].on=true); sv("全部规则启用"); vRl(); };
+ $("rlNon").onclick=function(){ ORD.forEach(k=>S.rules[k].on=false); sv("全部规则停用"); vRl(); };
+}
+const SRCL=[
+ ["合同 P2 §1.1","主合同","P2","提款金额与合同额扣减口径"],
+ ["合同 P2 §1.2","主合同","P2","期限与到期日"],
+ ["合同 P2 §1.3","主合同","P2","利率与计息方式"],
+ ["合同 P3 §2.1","主合同","P3","用途约定"],
+ ["合同 P3 §3.4","主合同","P3","受托支付触发条件"],
+ ["合同 P4 §4.1","主合同","P4","受托支付对象限定"],
+ ["合同 P4 §4.2","主合同","P4","收款方核验要求"],
+ ["合同 P4","主合同","P4","违约与提前到期"],
+ ["用款申请 P1","用款申请书","P1","申请金额与用途"],
+ ["采购合同 P2","采购合同","P2","标的与付款节点"],
+ ["付款清单 P1","付款清单","P1","收款方与金额"],
+ ["放款台账","台账","—","累计发放与余额"],
+ ["查验日志","系统","—","发票查验结果"],
+ ["工商快照","外部","—","股权与关联方"],
+ ["差异清单","报告","—","三单金额差异"],
+ ["裁决包","报告","—","例外与人工裁决"],
+ ["contract.json","抽取件","—","结构化合同要素"],
+ ["抽检","治理","—","抽检样本与回写"]];
+function vSr(){
+ const done=SRCL.filter(s=>S.src[s[0]]==="ok").length;
+ let h='<div class="cd"><div class="cdh"><h2>样本原文库</h2><span class="ds">共 '+SRCL.length+' 条 · 已核 '+done+' 条</span>'
+  +'<div class="r"><button class="bt sm" id="srAll">全部标为已核</button></div></div>'
+  +'<div class="cdb" style="padding:0"><table><tr><th>原文条目</th><th>来源</th><th style="width:70px">位置</th>'
+  +'<th>覆盖内容</th><th style="width:96px">核验状态</th></tr>';
+ h+=SRCL.map(function(s){
+  const st=S.src[s[0]]||"pend";
+  const tg=st==="ok"?'<span class="tg t-ok">已核</span>':'<span class="tg t-warn">待核</span>';
+  return '<tr><td class="mn24">'+s[0]+'</td><td class="mn2">'+s[1]+'</td><td class="mn2">'+s[2]+'</td>'
+   +'<td class="mn2">'+s[3]+'</td><td><span data-sr="'+s[0]+'" style="cursor:pointer">'+tg+'</span></td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>边界：</b>原文为样本影像件的条款摘录，不是真实合同；点前台任一条证据坐标会打开对应原文。未收录的坐标在前台显示「未收入样本原文库」。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-sr]").forEach(function(el){
+  el.onclick=function(){ const k=el.dataset.sr;
+   S.src[k]=(S.src[k]==="ok")?"pend":"ok"; sv("原文核验",k); vSr(); };
+ });
+ $("srAll").onclick=function(){ SRCL.forEach(s=>S.src[s[0]]="ok"); sv("原文库全部标为已核"); vSr(); };
+}
+function mLabel(id){ return (S.models.find(m=>m.id===id)||{}).name||"未指定"; }
+function rolesOf(id){
+ const r=S.caps.filter(c=>c.mid===id).map(c=>c.n);
+ return r.length?r.join(" · "):"未分配";
+}
+function vMd(){
+ let h='<div class="note v" style="margin-bottom:14px"><b>可配置接口：</b>每个模型都可改 Base URL、模型 ID、Key、温度、超时与重试，协议按 OpenAI 兼容口径。Key 在本机以掩码保存，仅演示占位，不连真实端点。</div>';
+ h+='<div class="md">'+S.models.map(function(m,mi){
+  const st=m.st==="ok"?'<span class="dot d-ok"></span>连通 412ms':(m.on?'<span class="dot d-bad"></span>未连通':'<span class="dot d-na"></span>未启用');
+  return '<div class="mc'+(m.on?"":" off")+'"><div class="mch"><b>'+m.name+'</b>'
+   +'<span class="pv">'+m.proto+'</span>'
+   +'<label class="sw" style="margin-left:auto"><input type="checkbox" data-mon="'+mi+'"'+(m.on?" checked":"")+'><i></i></label></div>'
+   +'<div class="fr"><div class="fl">Base URL</div><input type="text" data-mf="base" data-mi="'+mi+'" value="'+m.base+'"></div>'
+   +'<div class="fg"><div><div class="fl">模型 ID</div><input type="text" data-mf="model" data-mi="'+mi+'" value="'+m.model+'"></div>'
+   +'<div><div class="fl">API Key</div><input type="password" data-mf="key" data-mi="'+mi+'" value="'+m.key+'" placeholder="留空表示无需鉴权"></div>'
+   +'<div><div class="fl">温度</div><input type="number" step="0.1" min="0" max="2" data-mf="temp" data-mi="'+mi+'" value="'+m.temp+'"></div>'
+   +'<div><div class="fl">Max Tokens</div><input type="number" data-mf="maxTok" data-mi="'+mi+'" value="'+m.maxTok+'"></div>'
+   +'<div><div class="fl">超时（秒）</div><input type="number" data-mf="timeout" data-mi="'+mi+'" value="'+m.timeout+'"></div>'
+   +'<div><div class="fl">重试</div><input type="number" data-mf="retry" data-mi="'+mi+'" value="'+m.retry+'"></div></div>'
+   +'<div class="mf"><button class="bt sm" data-mt="'+mi+'">测试连接</button>'
+   +'<span class="st" id="mst'+mi+'">'+st+'</span></div>'
+   +'<div style="font-size:11px;color:var(--mut);margin-top:7px">承载能力：'+rolesOf(m.id)+'</div></div>';
+ }).join("")+'</div>';
+ h+='<div style="margin-top:14px"><button class="bt" id="mAdd">+ 新增模型接口</button></div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-mf]").forEach(function(el){
+  el.onchange=function(){ const mi=+el.dataset.mi, f=el.dataset.mf;
+   S.models[mi][f]=(el.type==="number")?+el.value:el.value;
+   sv("模型参数",S.models[mi].name+" · "+f); vMd(); };
+ });
+ $("v").querySelectorAll("[data-mon]").forEach(function(el){
+  el.onchange=function(){ const mi=+el.dataset.mon;
+   S.models[mi].on=el.checked; S.models[mi].st=el.checked?"ok":"na";
+   sv(el.checked?"启用模型":"停用模型",S.models[mi].name); vMd(); };
+ });
+ $("v").querySelectorAll("[data-mt]").forEach(function(el){
+  el.onclick=function(){ const mi=+el.dataset.mt, box=$("mst"+mi);
+   box.innerHTML='<span class="dot d-na"></span>测试中…';
+   setTimeout(function(){
+    const ms=180+Math.floor(Math.random()*420);
+    S.models[mi].st="ok"; S.models[mi].on=true;
+    box.innerHTML='<span class="dot d-ok"></span>200 OK · '+ms+'ms';
+    lg("连通测试",S.models[mi].name+" · 200 OK · "+ms+"ms"); sv();
+   },520);
+  };
+ });
+ $("mAdd").onclick=function(){
+  S.models.push({id:"m"+(S.models.length+1),name:"新模型接口",proto:"openai",
+   base:"https://api.example-llm.com/v1",model:"",key:"",temp:0,maxTok:4096,timeout:60,retry:1,on:false,st:"na"});
+  sv("新增模型接口"); vMd();
+ };
+}
+function optSel(list,val,empty){
+ let s=empty?'<option value="">（不设备用）</option>':"";
+ return s+list.map(function(x){ return '<option value="'+x.id+'"'+(x.id===val?" selected":"")+'>'+x.name+'</option>'; }).join("");
+}
+function vCp(){
+ let h='<div class="cd"><div class="cdh"><h2>审单环节 → 模型</h2><span class="ds">主用失败自动降级到备用</span></div>'
+  +'<div class="cdb" style="padding:0"><table><tr><th style="width:120px">环节</th><th style="width:96px">覆盖关卡</th>'
+  +'<th>主用模型</th><th style="width:120px">状态</th><th style="width:220px">备用模型</th></tr>';
+ h+=S.caps.map(function(c,ci){
+  const m=S.models.find(x=>x.id===c.mid);
+  const ok=m&&m.on&&m.st==="ok";
+  const st=ok?'<span class="tg t-ok">可用</span>':(m&&!m.on?'<span class="tg t-na">已停用</span>':'<span class="tg t-bad">不可用</span>');
+  return '<tr><td><b style="font-size:12.5px">'+c.n+'</b></td><td class="mn2">'+c.s+'</td>'
+   +'<td><select data-cm="'+ci+'">'+optSel(S.models,c.mid,false)+'</select></td>'
+   +'<td>'+st+'</td>'
+   +'<td><select data-cf="'+ci+'">'+optSel(S.models,c.fb,true)+'</select></td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>降级规则：</b>主用模型超时、返回不可解析或鉴权失败时，自动切备用并记一条异常；备用未配置则本环节挂起，转人工裁决，不出自动结论。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-cm]").forEach(function(el){
+  el.onchange=function(){ const ci=+el.dataset.cm; S.caps[ci].mid=el.value;
+   sv("能力路由",S.caps[ci].n+" → "+mLabel(el.value)); vCp(); };
+ });
+ $("v").querySelectorAll("[data-cf]").forEach(function(el){
+  el.onchange=function(){ const ci=+el.dataset.cf; S.caps[ci].fb=el.value;
+   sv("备用模型",S.caps[ci].n+" ← "+(el.value?mLabel(el.value):"不设")); vCp(); };
+ });
+}
+function vHs(){
+ let h='<div class="note v" style="margin-bottom:14px"><b>Harness 是一层编排：</b>它决定一次审单里先调哪个能力、失败怎么退、技能卡怎么被调用。这里只配接口位与开关，本原型不真实调用外部 Harness。</div>';
+ h+='<div class="md">'+S.harness.map(function(x,hi){
+  const kd={dsh:"DSH Harness",acp:"ACP Agent",http:"HTTP Agent"};
+  return '<div class="mc'+(x.on?"":" off")+'"><div class="mch"><b>'+x.name+'</b><span class="pv">'+(kd[x.kind]||x.kind)+'</span>'
+   +'<label class="sw" style="margin-left:auto"><input type="checkbox" data-hon="'+hi+'"'+(x.on?" checked":"")+'><i></i></label></div>'
+   +'<div class="fr"><div class="fl">接入端点</div><input type="text" data-hf="ep" data-hi="'+hi+'" value="'+x.ep+'"></div>'
+   +'<div class="fg"><div><div class="fl">类型</div><select data-hf="kind" data-hi="'+hi+'">'
+   +["dsh","acp","http"].map(k=>'<option value="'+k+'"'+(k===x.kind?" selected":"")+'>'+kd[k]+'</option>').join("")
+   +'</select></div><div><div class="fl">承载能力</div><input type="text" data-hf="caps" data-hi="'+hi+'" value="'+x.caps+'"></div></div>'
+   +'<div class="mf"><span style="font-size:11.5px;color:var(--mut)">心跳 '+(x.on?'<span class="dot d-ok"></span>'+x.hb:'<span class="dot d-na"></span>未启用')+'</span>'
+   +'<span class="st">'+(x.on?'已接入':'未接入')+'</span></div></div>';
+ }).join("")+'</div>';
+ h+='<div style="margin-top:14px"><button class="bt" id="hAdd">+ 新增 Harness 接入</button></div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-hon]").forEach(function(el){
+  el.onchange=function(){ const hi=+el.dataset.hon; S.harness[hi].on=el.checked;
+   sv(el.checked?"Harness 启用":"Harness 停用",S.harness[hi].name); vHs(); };
+ });
+ $("v").querySelectorAll("[data-hf]").forEach(function(el){
+  el.onchange=function(){ const hi=+el.dataset.hi, f=el.dataset.hf;
+   S.harness[hi][f]=el.value; sv("Harness 参数",S.harness[hi].name+" · "+f); vHs(); };
+ });
+ $("hAdd").onclick=function(){
+  S.harness.push({id:"h"+(S.harness.length+1),name:"新接入",kind:"http",ep:"http://localhost:0",on:false,caps:"",hb:"—"});
+  sv("新增 Harness 接入"); vHs();
+ };
+}
+function adjLog(){
+ try{ return JSON.parse(localStorage.getItem("elx.adj")||"[]"); }catch(e){ return []; }
+}
+function vAj(){
+ const L=adjLog();
+ let h='<div class="cd"><div class="cdh"><h2>人工裁决台账</h2><span class="ds">共 '+L.length+' 条</span>'
+  +'<div class="r"><button class="bt sm" id="ajExp"'+(L.length?"":" disabled")+'>导出 JSON</button>'
+  +'<button class="bt sm dg" id="ajClr"'+(L.length?"":" disabled")+'>清空</button></div></div>';
+ if(!L.length){
+  h+='<div class="empt">暂无裁决记录。在前台点任一「退回」或「转人工」的关，选维护原文判／判为可接受／转专家，记录会回流到这里。</div>';
+ }else{
+  h+='<div class="cdb" style="padding:0"><table><tr><th style="width:150px">时间</th><th>单号</th>'
+   +'<th style="width:88px">关卡</th><th style="width:120px">裁决</th><th>操作人</th></tr>'
+   +L.map(function(x){
+     const mp={upheld:'维持原判',accepted:'判为可接受',expert:'转专家'};
+     const cl=x.act==="accepted"?"t-ok":x.act==="expert"?"t-warn":"t-bad";
+     return '<tr><td class="mn2">'+x.at+'</td><td class="mn24">'+x.case+'</td>'
+      +'<td class="mn24">'+x.stage+'</td><td><span class="tg '+cl+'">'+(mp[x.act]||x.act)+'</span></td>'
+      +'<td class="mn2">'+(x.who||"审单员")+'</td></tr>';
+   }).join("")+'</table></div>';
+ }
+ h+='</div>';
+ h+='<div class="note" style="margin-top:14px"><b>留痕口径：</b>每条裁决记时间、单号、关卡与原值，不覆盖原始判定；前台结论按裁决重算并保留可追溯。</div>';
+ $("v").innerHTML=h;
+ if(L.length){
+  $("ajExp").onclick=function(){
+   const blob=new Blob([JSON.stringify(L,null,2)],{type:"application/json"});
+   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+   a.download="裁决台账.json"; a.click(); lg("裁决台账导出",L.length+" 条","JSON"); sv(); };
+  $("ajClr").onclick=function(){
+   localStorage.removeItem("elx.adj"); lg("裁决台账清空",L.length+" 条","已清空"); sv(); vAj(); };
+ }
+}
+function vAl(){
+ const L=S.log;
+ let h='<div class="cd"><div class="cdh"><h2>操作审计</h2><span class="ds">共 '+L.length+' 条 · 最多保留 200</span>'
+  +'<div class="r"><button class="bt sm dg" id="alClr">清空日志</button></div></div>'
+  +'<div class="cdb" style="padding:0"><table><tr><th style="width:150px">时间</th><th style="width:96px">操作人</th>'
+  +'<th style="width:132px">动作</th><th>对象</th><th style="width:120px">结果</th></tr>';
+ h+=(L.length?L.map(function(x){
+  return '<tr><td class="mn2">'+x.t+'</td><td class="mn2">'+x.who+'</td><td>'+x.act+'</td>'
+   +'<td class="mn2">'+(x.obj||"—")+'</td><td class="mn2">'+x.res+'</td></tr>';
+ }).join(""):'<tr><td colspan="5" class="empt">暂无记录</td></tr>');
+ h+='</table></div></div>';
+ $("v").innerHTML=h;
+ $("alClr").onclick=function(){ S.log=[]; sv("审计日志清空"); vAl(); };
+}
+function vSt(){
+ let h='<div class="cd"><div class="cdh"><h2>判单口径</h2><span class="ds">前台直接按这三项判</span></div>'
+  +'<div class="cdb"><div class="fg">'
+  +'<div><div class="fl">累计发放上限（%）</div><input type="number" id="tCum" value="'+S.thr.cumLimit+'"></div>'
+  +'<div><div class="fl">差异容差（万元）</div><input type="number" id="tDif" value="'+S.thr.diffTol+'"></div>'
+  +'</div><div style="display:flex;align-items:center;gap:10px;margin-top:12px">'
+  +'<label class="sw"><input type="checkbox" id="tAdj"'+(S.thr.adjReq?" checked":"")+'><i></i></label>'
+  +'<span style="font-size:12.5px">人工裁决必填：存在未裁决的退回或转人工关时不得签署</span></div>'
+  +'<div style="margin-top:14px"><button class="bt pr" id="tSave">保存口径</button></div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>配置版本</h2><span class="ds">当前 '+S.ver+'</span>'
+  +'<div class="r"><button class="bt sm" id="cArch">归档并升版</button></div></div>'
+  +'<div class="cdb"><div style="font-size:12.5px;color:var(--mut)">每次归档把当前配置固化为一个版本号，前台顶部显示生效版本；原型只在本机留档，不连远端仓库。</div></div></div>';
+ h+='<div class="cd"><div class="cdh"><h2>配置交换</h2><span class="ds">导出给其他机器或回滚</span></div>'
+  +'<div class="cdb"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+  +'<button class="bt sm" id="cxExp">导出配置 JSON</button>'
+  +'<button class="bt sm" id="cxClr">清空本机配置</button></div>'
+  +'<div class="fl">粘贴配置 JSON 后导入</div>'
+  +'<textarea id="cxIn" rows="4" placeholder="把导出的 JSON 粘贴到这里，再点导入"></textarea>'
+  +'<div style="margin-top:9px"><button class="bt sm" id="cxImp">导入配置</button></div></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>边界：</b>配置只存本机浏览器，不落服务端、不上传；换机器需导出再导入。恢复默认会把规则、模型、阈值一起退回出厂值。</div>';
+ $("v").innerHTML=h;
+ $("tSave").onclick=function(){
+  S.thr.cumLimit=+$("tCum").value; S.thr.diffTol=+$("tDif").value; S.thr.adjReq=$("tAdj").checked;
+  S.rules.S10.thr=S.thr.cumLimit; S.rules.S11.thr=S.thr.diffTol;
+  sv("保存判单口径","上限 "+S.thr.cumLimit+"% · 容差 "+S.thr.diffTol+" 万"); vSt();
+ };
+ $("cArch").onclick=function(){
+  const p=S.ver.split(".");
+  S.ver=p[0]+"."+(+p[1]+1); sv("配置归档","新版本 "+S.ver); vSt();
+ };
+ $("cxExp").onclick=function(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="审单后台配置.json"; a.click(); lg("导出配置","","JSON"); sv(); };
+ $("cxClr").onclick=function(){
+  localStorage.removeItem(KEY); localStorage.removeItem("elx.adj");
+  S=ld(); nav(); render(); };
+ $("cxImp").onclick=function(){
+  try{ const o=JSON.parse($("cxIn").value); if(!o||!o.rules) throw 0;
+   S=o; sv("导入配置",S.ver); nav(); render(); }
+  catch(e){ alert("JSON 无法解析或缺 rules 字段"); }
+ };
+}
+S=ld();
+if(location.hash){ const _h=location.hash.slice(1); if(TT[_h]) MOD=_h; }
+$("ver").textContent=S.ver;
+nav(); render();
+$("nav").addEventListener("click",function(e){
+ const t=e.target.closest(".nv"); if(t) go(t.dataset.m);
+});
+$("v").addEventListener("click",function(e){
+ const t=e.target.closest("[data-go]"); if(t) go(t.dataset.go);
+});
+$("btnRst").onclick=function(){
+ S=JSON.parse(JSON.stringify(DEF));
+ S.log=[{t:"—",who:"admin",act:"恢复默认配置",obj:"规则 / 模型 / 阈值",res:"已生效"}];
+ sv("恢复默认配置");
+ $("ver").textContent=S.ver; nav(); render();
+};
+window.addEventListener("storage",function(ev){
+ if(ev.key==="elx.adj"){ if(MOD==="aj") vAj(); }
+ if(ev.key===KEY){ S=ld(); $("ver").textContent=S.ver; nav(); if(MOD==="ov") render(); }
+});
+</script>
+</body></html>

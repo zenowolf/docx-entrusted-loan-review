@@ -61,7 +61,9 @@ function openSrc(coord){
 }
 function setAdj(si,act){
  const c=CASES[cur];
- ADJ(c)[si]={act:act,at:nowStr()};
+ const at=nowStr();
+ ADJ(c)[si]={act:act,at:at};
+ pushAdj(c.id,c.stages[si].c,act,at);
  all(); openDraw(si);
 }
 function openConcl(){
@@ -86,7 +88,7 @@ function openConcl(){
  }
  h+='<div class="blk-h" style="padding:14px 0 4px">下一步</div><ul class="cv">'
   +'<li><span class="n">1</span><span>'+(v==="fail"?"出退回通知书，列明未通过判据编号与超限金额":"出放行条件，附本单证据坐标清单")+'</span></li>'
-  +'<li><span class="n">2</span><span>'+(np?'仍有 '+np+' 关未裁决，须裁决完毕再签':'已可签署')+'</span></li>'
+  +'<li><span class="n">2</span><span>'+(np?((mcfg().thr||{}).adjReq===false?'仍有 '+np+' 关未自动通过，按当前口径可带条件签署':'仍有 '+np+' 关未裁决，须裁决完毕再签'):'已可签署')+'</span></li>'
   +'<li><span class="n">3</span><span>签署人与时间：'+nowStr()+'（原型占位，未接签章）</span></li></ul>'
   +'<div class="btns"><button class="b" onclick="closeDraw()">返回</button>'
   +'<button class="b pri" onclick="closeDraw()">签署并归档</button></div>';

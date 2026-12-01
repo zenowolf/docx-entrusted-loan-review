@@ -1,0 +1,69 @@
+const CSST=["待审","审核中","转人工","已通过","已退回","已归档"];
+function vCs(){
+ let h='<div class="cd"><div class="cdh"><h2>单据列表</h2><span class="ds">共 '+S.cases.length+' 单</span>'
+  +'<div class="r"><button class="bt sm" id="csvNew">新增单据</button>'
+  +'<button class="bt sm dg" id="csvRst">重置为初始三单</button></div></div>'
+  +'<div class="cdb" style="padding:0"><table><tr><th>单号</th><th>委托人</th><th>合同额</th><th style="width:132px">状态</th><th style="width:88px">操作</th></tr>';
+ h+=S.cases.map(function(c,i){
+  return '<tr><td class="mn24">'+c[0]+'</td><td>'+c[1]+'</td><td class="mn24">'+c[2]+'</td>'
+   +'<td><select data-cs="'+i+'">'+CSST.map(function(s){
+      return '<option'+(s===c[3]?" selected":"")+'>'+s+'</option>'; }).join("")+'</select></td>'
+   +'<td><button class="bt sm" data-csv="'+i+'">查看</button></td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>边界：</b>原型中的单据为虚构样本，新增与状态变更只写本机配置，不连任何业务系统；「查看」回到前台对应单号。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-cs]").forEach(function(el){
+  el.onchange=function(){ const i=+el.dataset.cs; S.cases[i][3]=el.value; sv("单据状态"); vCs(); };
+ });
+ $("v").querySelectorAll("[data-csv]").forEach(function(el){
+  el.onclick=function(){ location.href="委托贷款审单台.html"; };
+ });
+ $("csvNew").onclick=function(){
+  const n="EL-2026-"+String(500+S.cases.length);
+  S.cases.push([n,"（待补录委托人）","—","待审"]); sv("新增单据",n); vCs();
+ };
+ $("csvRst").onclick=function(){
+  S.cases=JSON.parse(JSON.stringify(DEF.cases)); sv("单据重置"); vCs();
+ };
+}
+let RFIL="全部";
+function vRl(){
+ const gs=["全部","抽取与核验","判定","治理与留痕"];
+ const onR=ORD.filter(k=>S.rules[k].on).length;
+ let h='<div class="cd"><div class="cdh"><h2>14 关技能卡</h2><span class="ds">启用 '+onR+' 关</span>'
+  +'<div class="r"><button class="bt sm" id="rlAll">全部启用</button>'
+  +'<button class="bt sm" id="rlNon">全部停用</button></div></div><div class="cdb">'
+  +'<div class="stg"><span class="lb">分组</span>'+gs.map(function(g){
+     return '<button class="bt sm'+(RFIL===g?" pr":"")+'" data-rf="'+g+'">'+g+'</button>'; }).join("")+'</div>'
+  +'<table><tr><th style="width:58px">关</th><th>名称</th><th style="width:104px">分组</th><th style="width:70px">判据</th>'
+  +'<th style="width:76px">启用</th><th style="width:150px">阈值</th></tr>';
+ h+=ORD.filter(k=>RFIL==="全部"||CARD[k][1]===RFIL).map(function(k){
+  const r=S.rules[k];
+  let th="—";
+  if(k==="S10") th='<div style="display:flex;align-items:center;gap:5px"><input type="number" data-rth="'+k+'" value="'+r.thr+'" style="width:64px"><span style="font-size:11.5px;color:var(--mut)">%</span></div>';
+  else if(k==="S11") th='<div style="display:flex;align-items:center;gap:5px"><input type="number" data-rth="'+k+'" value="'+r.thr+'" style="width:64px"><span style="font-size:11.5px;color:var(--mut)">万</span></div>';
+  return '<tr'+(r.on?"":' style="background:#fafafa;color:#9ca3af"')+'><td class="mn24">'+k+'</td>'
+   +'<td>'+CARD[k][0]+'</td><td class="mn2">'+CARD[k][1]+'</td><td class="mn2">'+CARD[k][2]+' 条</td>'
+   +'<td><label class="sw"><input type="checkbox" data-ron="'+k+'"'+(r.on?" checked":"")+'><i></i></label></td>'
+   +'<td>'+th+'</td></tr>';
+ }).join("");
+ h+='</table></div></div>';
+ h+='<div class="note" style="margin-top:14px"><b>联动：</b>停用某关后，前台右栏该关显示「已停用（后台）」并按不适用跳过；S10 阈值低于当前累计比例时，前台结论会转为退回。</div>';
+ $("v").innerHTML=h;
+ $("v").querySelectorAll("[data-rf]").forEach(function(el){
+  el.onclick=function(){ RFIL=el.dataset.rf; vRl(); };
+ });
+ $("v").querySelectorAll("[data-ron]").forEach(function(el){
+  el.onchange=function(){ const k=el.dataset.ron;
+   S.rules[k].on=el.checked; sv((el.checked?"启用 ":"停用 ")+k); vRl(); };
+ });
+ $("v").querySelectorAll("[data-rth]").forEach(function(el){
+  el.onchange=function(){ const k=el.dataset.rth, v=+el.value;
+   S.rules[k].thr=v;
+   if(k==="S10") S.thr.cumLimit=v; if(k==="S11") S.thr.diffTol=v;
+   sv(k+" 阈值", k+"=" + v); vRl(); };
+ });
+ $("rlAll").onclick=function(){ ORD.forEach(k=>S.rules[k].on=true); sv("全部规则启用"); vRl(); };
+ $("rlNon").onclick=function(){ ORD.forEach(k=>S.rules[k].on=false); sv("全部规则停用"); vRl(); };
+}

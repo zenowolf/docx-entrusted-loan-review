@@ -338,13 +338,33 @@ const DOCS=[
 let cur=0;
 const $=id=>document.getElementById(id);
 const PCT=[180,100,40];
+const MKEY="elx.mgmt";
+let MCFG=null;
+function mcfg(){
+ if(MCFG) return MCFG;
+ try{ MCFG=JSON.parse(localStorage.getItem(MKEY)||"null"); }catch(e){ MCFG=null; }
+ return MCFG||{};
+}
+function ruleOn(k){ const r=mcfg().rules; return !(r&&r[k]&&r[k].on===false); }
+function cumLimit(){ const t=mcfg().thr; return (t&&t.cumLimit)?+t.cumLimit:100; }
+function mver(){ return mcfg().ver||"—"; }
+function pushAdj(cs,st,act,at){
+ let L=[];
+ try{ L=JSON.parse(localStorage.getItem("elx.adj")||"[]"); }catch(e){ L=[]; }
+ L.unshift({case:cs,stage:st,act:act,at:at,who:"审单员"});
+ if(L.length>300) L.length=300;
+ localStorage.setItem("elx.adj",JSON.stringify(L));
+}
 function rTop(){
  const c=CASES[cur],v=vOf(c);
  $("topmeta").innerHTML='<span>单号 <b>'+c.id+'</b></span><span>委托人 <b>'+c.client+'</b></span>'
-  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>';
+  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>'
+  +'<span>生效配置 <b>'+mver()+'</b></span>';
  const cls=v==="pass"?"p-ok":v==="fail"?"p-bad":"p-warn";
  const tx=v==="pass"?"建议通过":v==="fail"?"控制项退回":"转人工裁决";
- $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>';
+ $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>'
+  +'<a href="审单后台.html" style="margin-left:10px;font-size:12px;font-weight:600;color:#7c3aed;'
+  +'text-decoration:none;border:1px solid #ddd6fe;background:#f5f3ff;padding:3px 10px;border-radius:999px">后台管理</a>';
 }
 function rQueue(){
  $("qlist").innerHTML=CASES.map((c,i)=>{
@@ -413,12 +433,21 @@ function rMain2(){
 }
 function rMain(){ $("main").innerHTML=rMain1()+rMain2(); }
 function ADJ(c){ if(!c.adj) c.adj={}; return c.adj; }
+function sBaseR(c,si){
+ const s=c.stages[si];
+ if(s.c==="S10" && s.r==="pass"){
+  const p=PCT[CASES.indexOf(c)]||0;
+  if(p>cumLimit()) return "fail";
+ }
+ return s.r;
+}
 function effR(c,si){
  const s=c.stages[si],a=ADJ(c)[si];
- if(!a) return s.r;
+ if(!ruleOn(s.c)) return "na";
+ if(!a) return sBaseR(c,si);
  if(a.act==="accepted") return "pass";
  if(a.act==="expert") return "warn";
- return s.r;
+ return sBaseR(c,si);
 }
 function vOf(c){
  const rs=c.stages.map((s,i)=>effR(c,i));
@@ -441,13 +470,14 @@ function rSide(){
  const na=Object.keys(ad).length;
  const prog=c.stages.map((s,i)=>'<i class="'+RCLS[effR(c,i)]+'"></i>').join("");
  const rows=c.stages.map((s,i)=>{
-  const r=effR(c,i),k=RCLS[r],cd=CARDS[s.c],h=s.hits?s.hits.length:0,a=ad[i];
+  const r=effR(c,i),k=RCLS[r],cd=CARDS[s.c],h=s.hits?s.hits.length:0,a=ad[i],off=!ruleOn(s.c);
   const flag=a?'<span class="done">'+(a.act==="accepted"?"已裁决 · 放行":a.act==="expert"?"已升级 · 待专家":"已裁决 · 维持")+'</span>':'';
-  return '<div class="stage" data-s="'+i+'" tabindex="0" role="button" aria-label="'+s.c+' '+cd.n+'，结论 '+RTXT[r]+'">'
+  const offg=off?'<span style="font-size:11px;font-weight:700;color:#7c3aed">后台已停用</span>':'';
+  return '<div class="stage" data-s="'+i+'" tabindex="0" role="button" aria-label="'+s.c+' '+cd.n+'，结论 '+(off?'已停用':RTXT[r])+'">'
    +'<div class="sc s-'+k+'">'+s.c+'</div>'
    +'<div style="flex:1;min-width:0"><div class="nm">'+cd.n+'</div>'
-   +'<div class="ds">'+s.s+'</div>'+(flag?'<div style="margin-top:4px">'+flag+'</div>':'')+'</div>'
-   +'<div class="rt r-'+k+'">'+RTXT[r]+(h?' · '+h+'条':'')+'</div></div>';
+   +'<div class="ds">'+s.s+(off?' · '+offg:'')+'</div>'+(flag?'<div style="margin-top:4px">'+flag+'</div>':'')+'</div>'
+   +'<div class="rt r-'+k+'">'+(off?'已停用':RTXT[r])+(off?'':(h?' · '+h+'条':''))+'</div></div>';
  }).join("");
  const np=pend(c);
  const btn='<button class="cbtn'+(np?' hold':'')+'" onclick="openConcl()">'
@@ -521,7 +551,9 @@ function openSrc(coord){
 }
 function setAdj(si,act){
  const c=CASES[cur];
- ADJ(c)[si]={act:act,at:nowStr()};
+ const at=nowStr();
+ ADJ(c)[si]={act:act,at:at};
+ pushAdj(c.id,c.stages[si].c,act,at);
  all(); openDraw(si);
 }
 function openConcl(){
@@ -546,7 +578,7 @@ function openConcl(){
  }
  h+='<div class="blk-h" style="padding:14px 0 4px">下一步</div><ul class="cv">'
   +'<li><span class="n">1</span><span>'+(v==="fail"?"出退回通知书，列明未通过判据编号与超限金额":"出放行条件，附本单证据坐标清单")+'</span></li>'
-  +'<li><span class="n">2</span><span>'+(np?'仍有 '+np+' 关未裁决，须裁决完毕再签':'已可签署')+'</span></li>'
+  +'<li><span class="n">2</span><span>'+(np?((mcfg().thr||{}).adjReq===false?'仍有 '+np+' 关未自动通过，按当前口径可带条件签署':'仍有 '+np+' 关未裁决，须裁决完毕再签'):'已可签署')+'</span></li>'
   +'<li><span class="n">3</span><span>签署人与时间：'+nowStr()+'（原型占位，未接签章）</span></li></ul>'
   +'<div class="btns"><button class="b" onclick="closeDraw()">返回</button>'
   +'<button class="b pri" onclick="closeDraw()">签署并归档</button></div>';
