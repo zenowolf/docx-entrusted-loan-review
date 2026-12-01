@@ -1,9 +1,17 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,minimum-scale=0.3,user-scalable=yes">
 <title>DocX 文鉴审单工作台</title>
+<link rel="manifest" href="/docx/manifest.json">
+<meta name="theme-color" content="#DB0011">
+<link rel="apple-touch-icon" href="/docx/apple-touch-icon.png">
+<link rel="icon" href="/docx/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DocX 文鉴">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--red:#DB0011;--ink:#1c1c1c;--ink2:#5a5a5a;--line:#e2e2e0;--bg:#f6f6f4;--ok:#0a7c42;--warn:#b26a00;--bad:#b3000f}
 *{box-sizing:border-box}
@@ -86,7 +94,7 @@ body.gateShut #gateTab{display:flex}
 .gate .st{font-size:11px;padding:1px 6px;border-radius:2px;color:#fff}
 .st.pass{background:var(--ok)}.st.warn{background:var(--warn)}.st.fail{background:var(--bad)}.st.na{background:#999}
 .gate .note{font-size:13px;margin-top:3px}
-.gate .ev{margin-top:6px}
+.gate .ev{margin-top:6px;display:none}
 .gate .kvt,.gate .evt{width:100%;border-collapse:collapse;margin-top:5px;font-size:11.5px;table-layout:fixed}
 .gate .kvt th,.gate .evt th{background:#f7f7f5;color:var(--ink2);font-weight:400;text-align:left;padding:3px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gate .kvt td,.gate .evt td{padding:3px 5px;border-bottom:1px solid #f3f3f1;vertical-align:top;word-break:break-all;line-height:1.45}
@@ -113,6 +121,11 @@ body.gateShut #gateTab{display:flex}
 #link .lks{flex:none;font-weight:700}
 #link .lkv{color:var(--ink2);font-size:11px}
 #link .lks.ok{color:var(--ok)}#link .lks.no{color:var(--bad)}#link .lks.na{color:#999}
+.gate .cv{margin-left:auto;flex:none;font-size:11px;line-height:1;color:#b4b4b0;transition:transform .16s,color .16s}
+.gate:hover .cv,.gate.open .cv{color:var(--red)}
+.gate.open .cv{transform:rotate(90deg)}
+.pane-h .hbtn{margin-left:auto;flex:none;font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:2px;cursor:pointer}
+.pane-h .hbtn:hover{border-color:var(--red);color:var(--red)}
 .gate.open .ev{display:block}
 .evline{display:block;cursor:pointer;padding:2px 0}
 .evline:hover{color:var(--red)}
@@ -197,6 +210,7 @@ body.gateShut #gateTab{display:flex}
     <span class="step" id="s4">④ 结果与复核</span>
   </div>
 </header>
+<div id="tabs"><button class="on" data-tab="doc">原件</button><button data-tab="gate">14 关</button></div>
 <main>
   <aside id="cases">
     <div class="pane-h">案件 <button class="btn pri" id="btnNew">新建</button></div>
@@ -204,7 +218,6 @@ body.gateShut #gateTab{display:flex}
   </aside>
   <div id="split" title="拖动调整左右宽度，双击复位"><span class="grab"></span><span class="lwTip"></span></div>
   <section id="view">
-    <div id="tabs"><button class="on" data-tab="doc">原件</button><button data-tab="gate">14 关</button></div>
     <div id="bar">
       <button class="btn" id="btnList">≡ 案件</button>
       <span class="name" id="curName">未选择案件</span>
@@ -221,7 +234,7 @@ body.gateShut #gateTab{display:flex}
   </section>
   <div id="gsplit" title="拖动调整右侧宽度，双击复位"><span class="grab"></span><span class="lwTip"></span></div>
   <aside id="gates">
-    <div class="pane-h">14 关结果<span class="hint">点字段行回原件</span></div>
+    <div class="pane-h">14 关结果<span class="hint">点关展开细节</span><button class="hbtn" id="btnAll">全展开</button></div>
     <div id="gateGrip" role="button" aria-label="收起 14 关" title="点这里往右收起"></div>
     <div id="link"></div>
     <div id="gateList"></div>
@@ -322,9 +335,9 @@ function kvHtml(gid){
 }
 function renderGates(){
   const c=S.cur,h=$('#gateList');
-  if(!c){h.innerHTML='<div class="gate"><span class="note">先选一个案件。</span></div>';return}
+  if(!c){h.innerHTML='<div class="gate"><span class="note">先选一个案件。</span></div>';updAll();return}
   const rv=c.review;
-  if(!rv){h.innerHTML='<div class="gate"><span class="note">还没跑审核：上传原件后点「跑审核」。</span></div>';return}
+  if(!rv){h.innerHTML='<div class="gate"><span class="note">还没跑审核：上传原件后点「跑审核」。</span></div>';updAll();return}
   const f=rv.facts||{};
   let s='<div class="grp">结论　'+(VD[rv.verdict]||rv.verdict)+'　'+(rv.generatedAt||'')+'</div>';
   s+='<div class="grp">合同 '+money(f['合同金额'])+'　申请 '+money(f['申请金额'])
@@ -340,16 +353,17 @@ function renderGates(){
       :'<div class="esrc">无引用行</div>';
     s+='<div class="gate" data-i="'+i+'"><div class="top"><span class="id">'+it.id+'</span>'
       +'<span class="st '+it.status+'">'+(stName[it.status]||it.status)+'</span>'
-      +'<span>'+esc(it.name)+'</span></div><div class="note">'+esc(it.note)+'</div>'
-      +kvHtml(it.id)
-      +'<div class="ev">'+evs+'</div></div>';
+      +'<span>'+esc(it.name)+'</span><span class="cv">▸</span></div><div class="note">'+esc(it.note)+'</div>'
+      +'<div class="ev">'+kvHtml(it.id)+evs+'</div></div>';
   });
   h.innerHTML=s;
   h.querySelectorAll('.gate').forEach(el=>el.onclick=ev=>{
     if(ev.target.closest('.evline')||ev.target.closest('.kvrow'))return;
-    el.classList.toggle('open');
-    const st=rv.stages[+el.dataset.i];
-    if(st&&(st.evidence||[])[0])showEv(+el.dataset.i,0);
+    const op=!el.classList.contains('open');
+    el.classList.toggle('open',op);
+    updAll();
+    if(op){const st=rv.stages[+el.dataset.i];
+      if(st&&(st.evidence||[])[0])showEv(+el.dataset.i,0);}
   });
   h.querySelectorAll('.evline').forEach(el=>el.onclick=e=>{e.stopPropagation();showEv(+el.dataset.g,+el.dataset.j)});
   h.querySelectorAll('.kvrow').forEach(el=>el.onclick=e=>{
@@ -358,6 +372,7 @@ function renderGates(){
     const hit=arr.find(x=>x.fid===el.dataset.fid)||arr[0];
     if(hit)jumpTo(hit);
   });
+  updAll();
 }
 function showDoc(fid){
   const img=$('#docimg'),f=(S.cur.files||[]).find(x=>x.id===fid);
@@ -413,11 +428,18 @@ function place(box){
   const w=$('#docwrap');
   w.scrollTo({top:Math.max(0,img.offsetTop+box[1]*k-110),behavior:'smooth'});
 }
+function updAll(){
+  const b=$('#btnAll');if(!b)return;
+  const gs=[...document.querySelectorAll('#gateList .gate[data-i]')];
+  if(!gs.length){b.style.display='none';return}
+  b.style.display='';
+  b.textContent=gs.some(g=>!g.classList.contains('open'))?'全展开':'全收起';
+}
 function showEv(gi,ji){
   const st=(S.cur.review.stages||[])[gi];if(!st)return;
   const e=(st.evidence||[])[ji];
   document.querySelectorAll('.gate').forEach(el=>{
-    const on=+el.dataset.i===gi;el.classList.toggle('on',on);if(on)el.classList.add('open');
+    const on=+el.dataset.i===gi;el.classList.toggle('on',on);
   });
   if(!e)return;
   if(isNarrow())setTab('doc');
@@ -602,6 +624,12 @@ function setGateShut(v){
 }
 $('#gateGrip').onclick=()=>setGateShut(true);
 $('#gateTab').onclick=()=>setGateShut(false);
+$('#btnAll').onclick=()=>{
+  const gs=[...document.querySelectorAll('#gateList .gate[data-i]')];if(!gs.length)return;
+  const op=gs.some(g=>!g.classList.contains('open'));
+  gs.forEach(g=>g.classList.toggle('open',op));
+  updAll();
+};
 setGateShut(new URLSearchParams(location.search).get('gate')==='0');
 $('#btnNew').onclick=()=>{$('#mask').style.display='flex';$('#fName').focus()};
 $('#btnCancel').onclick=()=>{$('#mask').style.display='none'};
@@ -617,6 +645,9 @@ loadCases().then(()=>{
   if(pick)openCase(pick.id);
 }).catch(e=>{
   $('#gateList').innerHTML='<div class="gate"><span class="note">接口没连上：'+esc(e.message)+'</span></div>';});
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/docx/sw.js',{scope:'/docx/'}).catch(function(){})})}
 </script>
 </body>
 </html>
