@@ -100,11 +100,16 @@ def extract(files):
                             v = m.group(1).strip()
                         if v in (None, ''):
                             continue
+                        if isinstance(v, str) and any(w in v for w in ('盖章', '签字', '签章', '、')):
+                            continue
+                        idx = text.count('\n', 0, m.start())
+                        ln = lines[idx] if 0 <= idx < len(lines) else None
+                        box = (ln.get('b') if ln else None) or find_box(lines, m.group(0))
                         hits.setdefault(name, []).append({
                             'v': v, 'raw': m.group(0), 'file': f['name'],
                             'fid': f['id'], 'page': pg, 'kind': kind,
                             'quote': line_of(text, m.start()),
-                            'box': find_box(lines, m.group(0))})
+                            'box': box})
     return hits
 
 

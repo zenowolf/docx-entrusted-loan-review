@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'server'))
 import store          # noqa: E402
 import cfgstore       # noqa: E402
 import rules          # noqa: E402
+import gatecards      # noqa: E402
+import extract        # noqa: E402
 
 DEFAULT_MODELS = [
     ('m1', '主模型', 'https://api.deepseek.com/v1', 'deepseek-chat', 'DSH_SECRET_DOCX_LLM_KEY', 1),
@@ -38,6 +40,17 @@ def main():
         tables = [r['table_name'] for r in db.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema='public'"
         ).fetchall()]
+        for sid, cfg in gatecards.CARDS.items():
+            db.execute("UPDATE skills SET config_json=%s, updated_at=%s WHERE id=%s"
+                       " AND (config_json IS NULL OR config_json IN ('{}',''))",
+                       (json.dumps(cfg, ensure_ascii=False), store.now(), sid))
+        n = db.execute('SELECT COUNT(*) AS n FROM field_rules').fetchone()['n']
+        if not n:
+            for sort, (field, pats) in enumerate(extract.PATS):
+                for p in pats:
+                    db.execute('INSERT INTO field_rules(field,pattern,money,sort)'
+                               ' VALUES(%s,%s,%s,%s)',
+                               (field, p, 1 if field in extract.MONEY else 0, sort))
     print('db ready:', name)
     print('tables:', ', '.join(sorted(tables)))
     print('skills:', len(cfgstore.list_skills()), 'models:', len(cfgstore.list_models()))

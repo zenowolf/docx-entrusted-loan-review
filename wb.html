@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,minimum-scale=0.3,user-scalable=yes">
 <title>DocX 委贷审单工作台</title>
 <style>
 :root{--red:#DB0011;--ink:#1c1c1c;--ink2:#5a5a5a;--line:#e2e2e0;--bg:#f6f6f4;--ok:#0a7c42;--warn:#b26a00;--bad:#b3000f}
@@ -10,9 +10,13 @@
 html,body{margin:0;height:100%}
 body{font:15px/1.6 "Microsoft YaHei",system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+body{transform-origin:top left}
 .brand{font-weight:700;font-size:17px;letter-spacing:.5px}
 .brand i{color:var(--red);font-style:normal}
 .steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.uiz{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2)}
+.uiz button{font:inherit;font-size:13px;width:24px;height:24px;line-height:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:2px;cursor:pointer}
+.uiz button:hover{border-color:var(--red);color:var(--red)}
 .step{font-size:13px;color:var(--ink2);border:1px solid var(--line);padding:3px 10px;border-radius:2px}
 .step.on{color:#fff;background:var(--red);border-color:var(--red)}
 .step.done{color:var(--red);border-color:var(--red)}
@@ -33,7 +37,7 @@ aside{overflow:auto;border-right:1px solid var(--line)}
 #view{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 #bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #bar .name{font-size:13px;color:var(--ink2);margin-right:auto}
-#docwrap{position:relative;flex:1;overflow:auto;padding:14px;display:flex;align-items:flex-start;justify-content:center}
+#docwrap{position:relative;flex:1;overflow:auto;padding:14px;display:flex;align-items:flex-start;justify-content:center;touch-action:pinch-zoom pan-x pan-y}
 #stage{position:relative;display:inline-block;line-height:0;max-width:100%}
 #docimg{max-width:100%;height:auto;display:block;background:#fff;box-shadow:0 0 0 1px var(--line)}
 #hl{position:absolute;border:2px solid var(--red);background:rgba(219,0,17,.12);pointer-events:none;display:none;z-index:3}
@@ -62,6 +66,18 @@ aside{overflow:auto;border-right:1px solid var(--line)}
 #dlg label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
 #dlg input{width:100%;font:inherit;padding:8px;border:1px solid var(--line)}
 #dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#files{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);align-items:center}
+.fchip{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:2px;white-space:nowrap;cursor:pointer;color:var(--ink2)}
+.fchip.on{border-color:var(--red);color:var(--red);background:#fff5f5}
+.fchip b{color:var(--ink);font-weight:600}
+#link table{width:100%;border-collapse:collapse;font-size:12px}
+#link th,#link td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+#link th{color:var(--ink2);font-weight:400;background:var(--bg)}
+#link .ok{color:var(--ok);font-weight:700}
+#link .no{color:var(--bad);font-weight:700}
+#link .na{color:#999}
+#link .cell{cursor:pointer;color:var(--ink)}
+#link .cell:hover{color:var(--red)}
 #tabs{display:none;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;font:inherit;font-size:13px;padding:6px 0;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:2px}
 #tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -116,12 +132,14 @@ aside{overflow:auto;border-right:1px solid var(--line)}
       <button class="btn pri" id="btnRun" disabled>跑审核</button>
       <input type="file" id="fileIn" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xlsm,.csv" style="display:none">
     </div>
+    <div id="files"></div>
     <div id="docwrap"><div id="stage"><img id="docimg" alt=""><div id="boxes"></div><div id="hl"></div></div></div>
     <div id="quote">点右侧任一关，或点证据行，原件会跳到对应页并框出那一行。</div>
   </section>
   <aside id="gates">
     <div class="pane-h">14 关结果</div>
     <div id="gateList"></div>
+    <div id="link"></div>
   </aside>
 </main>
 <div id="mask"><div id="dlg">
@@ -160,7 +178,7 @@ async function openCase(id){
   S.cur=await api('/cases/'+id);S.gate=-1;
   $('#curName').textContent=S.cur.name+'　'+(S.cur.id||'');
   $('#btnUp').disabled=false;$('#btnRun').disabled=false;
-  renderCases();stepMark();renderGates();
+  renderCases();stepMark();renderGates();renderFiles();renderLink();
   const f=(S.cur.files||[])[0];
   if(f)showDoc(f.id,null);else{showDoc(null,null)}
 }
@@ -229,8 +247,8 @@ function showDoc(fid){
   S.fid=fid;
   if(/\.(png|jpe?g|webp|bmp|tiff?)$/i.test(f.name)){
     img.style.display='block';img.src=u;S.imgOk=true;
-    img.onload=()=>drawFields();
-    if(img.complete&&img.naturalWidth)drawFields();
+    img.onload=()=>{applyDoc();drawFields()};
+    if(img.complete&&img.naturalWidth){applyDoc();drawFields()}
     return;
   }
   img.style.display='none';S.imgOk=false;$('#boxes').innerHTML='';
@@ -300,6 +318,121 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 $('#btnBox').classList.add('pri');
 $('#btnBox').onclick=()=>{showBox=!showBox;$('#btnBox').classList.toggle('pri',showBox);drawFields()};
 $('#btnList').onclick=()=>document.body.classList.toggle('listshut');
+let DZ=1;
+const ZMIN=0.25,ZMAX=5;
+function applyDoc(){
+  const img=$('#docimg'),w=$('#docwrap');
+  if(!S.imgOk||!img.naturalWidth){return}
+  const rw=Math.max(160,w.clientWidth-28);
+  const ow=img.clientWidth||rw,oh=img.clientHeight||1;
+  const cx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,ow);
+  const cy=(w.scrollTop+w.clientHeight/2)/Math.max(1,oh);
+  img.style.maxWidth=DZ>1?'none':'100%';
+  img.style.width=Math.round(rw*DZ)+'px';
+  img.style.height='auto';
+  drawFields();
+  requestAnimationFrame(()=>{
+    w.scrollLeft=cx*img.clientWidth-w.clientWidth/2;
+    w.scrollTop=cy*img.clientHeight-w.clientHeight/2;
+  });
+}
+/* 桌面：Ctrl+滚轮缩放原件（手机用双指/双击） */
+$('#docwrap').addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();
+  DZ=Math.min(ZMAX,Math.max(ZMIN,+(DZ*(e.deltaY<0?1.12:0.89)).toFixed(2)));
+  applyDoc();
+},{passive:false});
+/* 触屏：两指捏合缩放整个界面（自己做，不依赖浏览器，0.5–2 倍）；双击原件切换 1x/2x */
+let PZ=1;
+function setPZ(z){
+  PZ=Math.min(2,Math.max(.5,+z.toFixed(2)));
+  const b=document.body;
+  b.style.transform='scale('+PZ+')';
+  b.style.width=(100/PZ)+'%';
+  b.style.height=(100/PZ)+'vh';
+  applyDoc();
+}
+(function(){
+  const uz=new URLSearchParams(location.search).get('z');
+  if(uz)setPZ(+uz);
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  let gp=null,lastTap=0;
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){gp={d:dist(e.touches)||1,z:PZ};lastTap=0}
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(gp&&e.touches.length===2){
+      setPZ(gp.z*dist(e.touches)/gp.d);
+      if(e.cancelable)e.preventDefault();
+    }
+  },{passive:false});
+  document.addEventListener('touchend',e=>{if(!e.touches.length)gp=null},{passive:true});
+  $('#docwrap').addEventListener('touchend',e=>{
+    if(gp||e.touches.length)return;
+    const now=Date.now();
+    if(now-lastTap<320){DZ=DZ>1?1:2;applyDoc()}
+    lastTap=now;
+  },{passive:true});
+})();
+const ROWS=[['合同金额','合同金额',1],['申请金额','本次申请',1],['价税合计','发票合计',1],
+  ['放款金额','已发放',1],['借款人','借款人',0],['购买方','发票购买方',0],
+  ['销货方','销售方/收款方',0],['用途','贷款用途',0]];
+function renderFiles(){
+  const box=$('#files'),fs=(S.cur&&S.cur.files)||[],ex=(S.cur&&S.cur.extraction)||{};
+  const cnt={};
+  Object.keys(ex).forEach(k=>(ex[k]||[]).forEach(h=>{cnt[h.fid]=(cnt[h.fid]||0)+1}));
+  box.innerHTML=fs.map(f=>'<span class="fchip'+(f.id===S.fid?' on':'')+'" data-id="'+f.id+'">'
+    +esc(f.name)+' <b>'+(cnt[f.id]||0)+'</b></span>').join('');
+  box.querySelectorAll('.fchip').forEach(el=>el.onclick=()=>{showDoc(el.dataset.id);renderFiles()});
+}
+function renderLink(){
+  const wrap=$('#link'),ex=(S.cur&&S.cur.extraction)||{};
+  if(!S.cur||!Object.keys(ex).length){wrap.innerHTML='';return}
+  const fs=S.cur.files||[];
+  const v=k=>{const a=ex[k]||[];return a.length?a[0].v:null};
+  const invsum=(ex['价税合计']||[]).reduce((s,x)=>s+(x.v||0),0);
+  const amt=v('合同金额'),ask=v('申请金额'),paid=v('放款金额');
+  const bor=v('借款人'),buyer=v('购买方'),seller=v('销货方');
+  const items=[['合同额 ≥ 本次申请',(amt!=null&&ask!=null)?amt>=ask:null,money(ask)+' ≤ '+money(amt)],
+    ['发票合计 ≥ 本次申请',(invsum&&ask)?invsum>=ask:null,money(invsum)+' vs '+money(ask)],
+    ['发票购买方 = 借款人',(buyer&&bor)?buyer===bor:null,(buyer||'—')+' / '+(bor||'—')],
+    ['销售方 = 收款方',(seller&&buyer===bor)?true:null,(seller||'—')],
+    ['已发放+申请 ≤ 合同额',(paid!=null&&ask!=null&&amt!=null)?(paid+ask<=amt):null,
+      money((paid||0)+(ask||0))+' / '+money(amt)]];
+  let h='<div class="grp">跨单据关联核对</div><table><tr><th>核对项</th><th>结果</th><th>取值</th></tr>';
+  items.forEach(it=>{
+    const st=it[1]===null?'<span class="na">缺件</span>'
+      :(it[1]?'<span class="ok">一致 ✓</span>':'<span class="no">不一致 ✗</span>');
+    h+='<tr><td>'+esc(it[0])+'</td><td>'+st+'</td><td>'+esc(it[2])+'</td></tr>';
+  });
+  h+='</table><div class="grp">同一字段在各件的取值（点格子跳原件）</div><table><tr><th>字段</th>'
+    +fs.map(f=>'<th>'+esc(f.name.replace(/\.png$/,'').slice(0,9))+'</th>').join('')+'</tr>';
+  ROWS.forEach(r=>{
+    h+='<tr><td>'+esc(r[1])+'</td>';
+    fs.forEach(f=>{
+      const hits=(ex[r[0]]||[]).filter(x=>x.fid===f.id);
+      if(!hits.length){h+='<td class="na">—</td>';return}
+      h+='<td class="cell" data-fid="'+f.id+'" data-k="'+r[0]+'">'
+        +hits.map(x=>esc(r[2]?money(x.v):x.v)).join('<br>')+'</td>';
+    });
+    h+='</tr>';
+  });
+  wrap.innerHTML=h+'</table>';
+  wrap.querySelectorAll('.cell').forEach(td=>td.onclick=()=>{
+    const hits=(ex[td.dataset.k]||[]).filter(x=>x.fid===td.dataset.fid);
+    if(hits[0])jumpTo(hits[0]);
+  });
+}
+function jumpTo(h){
+  if(!h)return;
+  if(isNarrow())setTab('doc');
+  showDoc(h.fid);renderFiles();
+  $('#hl').style.display='none';
+  $('#quote').innerHTML='<b>'+esc(h.file||'')+'</b> 第 '+(h.page||1)+' 页　引文：<b>'+esc(h.quote||'')+'</b>';
+  const img=$('#docimg'),go=()=>{drawFields();place(h.box)};
+  if(img.complete&&img.src)go();else img.onload=go;
+}
 $('#btnNew').onclick=()=>{$('#mask').style.display='flex';$('#fName').focus()};
 $('#btnCancel').onclick=()=>{$('#mask').style.display='none'};
 $('#btnOk').onclick=createCase;
@@ -307,7 +440,12 @@ $('#btnUp').onclick=()=>$('#fileIn').click();
 $('#fileIn').onchange=e=>{upload([...e.target.files]);e.target.value=''};
 $('#btnRun').onclick=runCase;
 $('#mask').onclick=e=>{if(e.target.id==='mask')$('#mask').style.display='none'};
-loadCases().then(()=>{if(S.list[0])openCase(S.list[0].id)}).catch(e=>{
+loadCases().then(()=>{
+  const want=new URLSearchParams(location.search).get('case');
+  const best=S.list.slice().sort((a,b)=>(b.files||0)-(a.files||0))[0];
+  const pick=(want&&S.list.find(c=>c.id===want))||best;
+  if(pick)openCase(pick.id);
+}).catch(e=>{
   $('#gateList').innerHTML='<div class="gate"><span class="note">接口没连上：'+esc(e.message)+'</span></div>';});
 </script>
 </body>
