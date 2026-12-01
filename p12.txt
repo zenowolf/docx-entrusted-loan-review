@@ -1,0 +1,35 @@
+function openDraw(si){
+ const c=CASES[cur],s=c.stages[si],cd=CARDS[s.c],k=RCLS[s.r];
+ const hs=s.hits||[];
+ let h='<div class="dh"><div><h3>'+s.c+' · '+cd.n+'</h3>'
+  +'<div class="sub">'+cd.g+' · 卡内 '+cd.c+' 条判据 · 本单判 '+hs.length+' 条 · 本关结论 '+RTXT[s.r]+'</div></div>'
+  +'<button class="dx" onclick="closeDraw()">✕</button></div><div class="db">';
+ if(!hs.length){ h+='<div class="jd"><div class="jt" style="color:var(--mut)">本关未启动：'+s.s+'</div></div>'; }
+ else{
+  h+=hs.map(x=>{
+   const kk=RCLS[x.r||s.r];
+   return '<div class="jd '+(kk==="bad"?"bad":kk==="warn"?"warn":"")+'">'
+    +'<div class="jid">'+x.i+'</div><div class="jt">'+x.t+'</div>'
+    +'<div class="jv">'+x.v+'</div><div class="je">依据：'+x.e+'</div></div>';
+  }).join("");
+ }
+ h+='</div><div class="btns"><button class="b" onclick="closeDraw()">关闭</button>'
+  +'<button class="b pri" onclick="closeDraw()">提交专家复核</button></div>';
+ $("draw").innerHTML=h;
+ $("draw").classList.add("on");$("mask").classList.add("on");
+}
+function closeDraw(){ $("draw").classList.remove("on");$("mask").classList.remove("on"); }
+function all(){ rTop();rQueue();rMain();rSide(); }
+$("qlist").addEventListener("click",function(e){
+ const t=e.target.closest(".qi"); if(!t)return;
+ cur=+t.dataset.i; all(); $("main").scrollTop=0; $("side").scrollTop=0;
+});
+$("side").addEventListener("click",function(e){
+ const t=e.target.closest(".stage"); if(!t)return;
+ openDraw(+t.dataset.s);
+});
+$("mask").addEventListener("click",closeDraw);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape")closeDraw(); });
+all();
+</script>
+</body></html>

@@ -1,0 +1,26 @@
+function sc(t,col,l1,l2,l3,l4){
+ return '<div style="border:1px solid var(--line);border-radius:8px;padding:9px 10px">'
+  +'<div style="font-size:10.5px;font-weight:700;color:'+col+';letter-spacing:.5px">'+t+'</div>'
+  +'<div style="font-size:12.5px;font-weight:600;margin-top:4px;line-height:1.35">'+l1+'</div>'
+  +'<div style="font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.45">'+l2+'</div>'
+  +(l3?'<div style="font-size:11.5px;color:var(--ink);margin-top:3px">'+l3+'</div>':'')
+  +(l4?'<div style="font-size:11px;color:var(--mut);margin-top:2px">'+l4+'</div>':'')
+  +'</div>';
+}
+function rMain1(){
+ const c=CASES[cur],d=DOCS[cur];
+ return '<div class="h">输入单据</div>'
+ +'<div class="blk"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+ +sc("合同","var(--red)",d.c,d.ct,d.ca,d.cs)
+ +sc("发票","var(--ok)",d.i,d.ia,d.is,"")
+ +sc("流水单","var(--chi2)",d.f,d.fa,d.fs,"")
+ +'</div></div>'
+ +'<div class="blk"><div class="blk-h">业务要素</div><dl class="kv">'
+ +'<dt>委托人</dt><dd>'+c.client+'</dd>'
+ +'<dt>借款人</dt><dd>'+c.borrower+'</dd>'
+ +'<dt>受托人</dt><dd>'+c.bank+'</dd>'
+ +'<dt>合同期限</dt><dd>'+c.ctor+'</dd>'
+ +'<dt>利率</dt><dd>'+c.rate+'</dd>'
+ +'<dt>受托支付</dt><dd>'+c.entrust+'</dd>'
+ +'<dt>合同用途</dt><dd>'+c.purpose+'</dd></dl></div>';
+}

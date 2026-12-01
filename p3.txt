@@ -1,0 +1,32 @@
+<div class="top">
+  <div class="brand">委托贷款审单台 <i>·</i> 14 关技能卡</div>
+  <div class="meta" id="topmeta"></div>
+  <div id="toppill"></div>
+</div>
+<div class="wrap">
+  <div class="col"><div class="h">待审队列</div><div id="qlist"></div></div>
+  <div class="col" id="main"></div>
+  <div class="col" id="side"></div>
+</div>
+<div class="mask" id="mask"></div>
+<div class="draw" id="draw"></div>
+<script>
+const CARDS={
+ S1:{n:"合同字段抽取与证据坐标",g:"抽取与核验",c:5},
+ S2:{n:"用款申请与提款计划",g:"抽取与核验",c:6},
+ S3:{n:"交易合同与发票",g:"抽取与核验",c:6},
+ S4:{n:"受托支付对象核验",g:"抽取与核验",c:7},
+ S5:{n:"发票查验",g:"抽取与核验",c:3},
+ S6:{n:"用途合规与禁泛词",g:"判定",c:5},
+ S7:{n:"金额与方向",g:"判定",c:6},
+ S8:{n:"日期与期限",g:"判定",c:7},
+ S9:{n:"交易对手与关联方",g:"判定",c:6},
+ S10:{n:"累计发放与限额",g:"判定",c:6},
+ S11:{n:"差异清单",g:"治理与留痕",c:5},
+ S12:{n:"结论与署名",g:"治理与留痕",c:7},
+ S13:{n:"抽检与自优化回写",g:"治理与留痕",c:1},
+ S14:{n:"例外与人工裁决包",g:"治理与留痕",c:3}
+};
+const ORD=["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12","S13","S14"];
+const RTXT={pass:"通过",fail:"退回",warn:"转人工",na:"不适用"};
+const RCLS={pass:"ok",fail:"bad",warn:"warn",na:"na"};

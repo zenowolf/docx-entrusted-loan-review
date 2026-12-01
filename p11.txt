@@ -1,0 +1,18 @@
+function rSide(){
+ const c=CASES[cur];
+ const vk=RCLS[c.verdict];
+ const nin=c.stages.filter(s=>s.r!=="na").length;
+ const nf=c.stages.filter(s=>s.r==="fail"||s.r==="warn").length;
+ const rows=c.stages.map((s,i)=>{
+  const k=RCLS[s.r],cd=CARDS[s.c],h=s.hits?s.hits.length:0;
+  return '<div class="stage" data-s="'+i+'">'
+   +'<div class="sc s-'+k+'">'+s.c+'</div>'
+   +'<div style="flex:1;min-width:0"><div class="nm">'+cd.n+'</div>'
+   +'<div class="ds">'+s.s+'</div></div>'
+   +'<div class="rt r-'+k+'">'+RTXT[s.r]+(h?' · '+h+'条':'')+'</div></div>';
+ }).join("");
+ $("side").innerHTML='<div class="h">14 关审核链</div>'
+  +'<div class="verdict"><div class="vd-t"><span class="pill p-'+vk+'">'+RTXT[c.verdict]+'</span>'
+  +'<span style="font-size:12px;font-weight:400;color:var(--mut)">已判 '+nin+' 关 · 问题 '+nf+' 关</span></div>'
+  +'<div class="vd-s">'+c.vs+'</div></div>'+rows;
+}

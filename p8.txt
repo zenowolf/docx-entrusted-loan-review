@@ -1,0 +1,32 @@
+const DOCS=[
+ {c:"HT-SZ-2026-0417",ct:"主合同 1 份 ＋ 补充协议 1 份",ca:"1.00 亿",cs:"签章齐 · 大小写一致",
+  i:"3 张",ia:"合计 1.02 亿",is:"验真 2/3（1 张接口超时）",
+  f:"2026-04 至 06 对账单",fa:"已发放 1 笔 8,000 万",fs:"余额 4,200 万，流水连续"},
+ {c:"HT-WX-2026-0302",ct:"主合同 1 份",ca:"6,000 万",cs:"签章齐 · 大小写一致",
+  i:"2 张",ia:"合计 4,150 万",is:"验真 2/2",
+  f:"2026-03 至 11 对账单",fa:"已发放 1 笔 2,000 万",fs:"余额 6,000 万，流水连续"},
+ {c:"HT-SZ-2026-0811",ct:"主合同 1 份",ca:"3,000 万",cs:"签章齐 · 大小写一致",
+  i:"1 张",ia:"合计 1,180 万",is:"验真 1/1",
+  f:"新开户",fa:"无往期发放记录",fs:"无流水可比对"}
+];
+let cur=0;
+const $=id=>document.getElementById(id);
+const PCT=[180,100,40];
+function rTop(){
+ const c=CASES[cur];
+ $("topmeta").innerHTML='<span>单号 <b>'+c.id+'</b></span><span>委托人 <b>'+c.client+'</b></span>'
+  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>';
+ const cls=c.verdict==="pass"?"p-ok":c.verdict==="fail"?"p-bad":"p-warn";
+ const tx=c.verdict==="pass"?"建议通过":c.verdict==="fail"?"控制项退回":"转人工裁决";
+ $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>';
+}
+function rQueue(){
+ $("qlist").innerHTML=CASES.map((c,i)=>{
+  const tag=c.verdict==="pass"?"t-ok":c.verdict==="fail"?"t-bad":"t-warn";
+  const nm=c.verdict==="pass"?"可过":c.verdict==="fail"?"退回":"待裁决";
+  return '<div class="qi'+(i===cur?' on':'')+'" data-i="'+i+'">'
+   +'<div class="qi-t"><span>'+c.id+'</span><span class="tag '+tag+'">'+nm+'</span></div>'
+   +'<div class="qi-s">'+c.client+'</div>'
+   +'<div class="qi-m">'+c.amt+' · '+c.term+' · 本次 '+c.ask+'</div></div>';
+ }).join("");
+}
