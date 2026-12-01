@@ -38,7 +38,7 @@ aside{overflow:auto;border-right:1px solid var(--line)}
 #gates{border-right:0;border-left:1px solid var(--line);min-width:0;position:relative;transition:transform .2s ease}
 #gateGrip{position:absolute;left:0;top:0;bottom:0;width:16px;cursor:pointer;z-index:3;background:transparent}
 #gateGrip::before{content:"";position:absolute;left:3px;top:0;bottom:0;width:1px;background:transparent}
-#gateGrip::after{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:4px;height:56px;border-radius:2px;background:#c6c6c0;box-shadow:0 0 0 2px #fff}
+#gateGrip::after{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:5px;height:72px;border-radius:3px;background:rgba(219,0,17,.55);box-shadow:0 0 0 2px #fff}
 #gateGrip:hover::after,#gateGrip:active::after{background:var(--red)}
 #gateGrip::marker{content:none}
 body.gateShut main{grid-template-columns:var(--lw) 12px minmax(0,1fr) 0}
@@ -121,7 +121,7 @@ body.gateShut #gateTab{display:flex}
 #tabs button{flex:1;font:inherit;font-size:13px;padding:6px 0;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:2px}
 #tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
 #btnList{display:none;font-size:12px}
-@media (max-width:860px){
+@media (max-width:620px){
   main{--lw:34%;grid-template-columns:var(--lw) 10px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   aside{max-height:none;border-right:1px solid var(--line);border-bottom:0}
   #cases{grid-column:1;grid-row:1}
@@ -144,6 +144,13 @@ body.gateShut #gateTab{display:flex}
   #docwrap{padding:8px}
   .gate{padding:8px 10px}
   .case{padding:8px 10px}
+}
+@media (min-width:621px) and (max-width:1200px){
+  main{--lw:150px;grid-template-columns:150px 10px minmax(0,1fr) 262px}
+  #gates .pane-h{font-size:12px;padding:8px 10px}
+  .gate{padding:7px 9px}
+  .case{padding:7px 8px}
+  #summary table{font-size:11px}
 }
 </style>
 </head>
@@ -442,7 +449,7 @@ function renderSummary(){
   const h=$('#summary'),ex=(S.cur&&S.cur.extraction)||{},fs=(S.cur&&S.cur.files)||[];
   if(!S.cur||!fs.length){h.innerHTML='';return}
   const st={};((S.cur.review||{}).stages||[]).forEach(x=>st[x.id]=x);
-  let s='<div class="sh">识别汇总：字段在各附件的取值 → 映射关卡 → 结论（点格子跳原件）</div><table><tr><th>字段</th>'
+  let s='<div class="sh">识别汇总：字段在各附件的取值 → 映射关卡 → 结论（点格子跳原件；表可左右滑动）</div><table><tr><th>字段</th>'
     +fs.map(f=>'<th>'+esc(shortN(f.name))+'</th>').join('')+'<th>映射</th><th>结论／说明</th></tr>';
   ROWS.forEach(r=>{
     const hits=ex[r[0]]||[],ids=[];hits.forEach(x=>{if(ids.indexOf(x.fid)<0)ids.push(x.fid)});
