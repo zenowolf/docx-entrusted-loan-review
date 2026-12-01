@@ -1,0 +1,20 @@
+[Unit]
+Description=DocX entrusted-loan review API
+After=network.target
+
+[Service]
+Type=simple
+User=docx
+WorkingDirectory=/opt/docx/server
+Environment=DOCX_DATA=/var/lib/docx
+Environment=DOCX_HOST=127.0.0.1
+Environment=DOCX_PORT=8787
+Environment=PYTHONIOENCODING=utf-8
+ExecStart=/opt/docx/.venv/bin/python -X utf8 app.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

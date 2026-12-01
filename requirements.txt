@@ -1,0 +1,9 @@
+# DocX 审单台运行依赖（Python 3.10+）
+# OCR 走本地离线引擎，不外发文件
+rapidocr>=3.0,<4
+onnxruntime>=1.16
+PyMuPDF>=1.23
+Pillow>=10
+numpy>=1.24
+opencv-python-headless>=4.8
+openpyxl>=3.1

@@ -1,83 +1,62 @@
 # DocX 文鉴 · 委托贷款审单台
 
-单文件 HTML 原型：输入合同、发票、流水单三类单据，按 14 关审单链逐关判定，出「通过 / 退回 / 转人工」。无依赖、无后端、不联网、不上传数据，双击 `委托贷款审单台.html` 即可打开。
+建案 → 上传源文件（PDF / 图片 / Excel / CSV）→ 本地 OCR 识别成字段 → 14 关规则审核 → 出结论；每条证据带文件、页码与原文，可点回原件核对。
 
-两页一系统：`委托贷款审单台.html` 是**前台**（审单作业），`审单后台.html` 是**后台**（规则启停、判单阈值、模型接口、能力路由、Harness 接入、裁决台账、审计日志）。后台改动即时写本机配置，前台按新口径判单；前台的人工裁决回流到后台台账。
+![手机端案件详情](docs/img/mobile-case.png)
 
-> 全部数据虚构，仅用于演示判定链路，不能用于真实业务。
+## 快速开始
 
-## 三张样本单 = 三种结局
+    powershell -ExecutionPolicy Bypass -File deploy\install.ps1   # 建 venv、装依赖、建表
+    powershell -ExecutionPolicy Bypass -File deploy\start.ps1     # 启动接口
+    python deploy\selftest.py                                     # 自检：建案→上传→14 关
 
-点左侧队列切换单据：
-
-| 单号 | 场景 | 应判 | 卡在哪 |
-|---|---|---|---|
-| EL-2026-0417 | 已发 8,000 万，本次再申请 1 亿 | 退回 | 累计 1.80 亿超合同额 1 亿。单笔看正好等于合同额，只看单笔发现不了 |
-| EL-2026-0409 | 累计正好等于合同额 | 通过 | 验「压线不误杀」 |
-| EL-2026-0423 | 用途只写「货款」、与借款人共用字号、采购合同差 20 万 | 转人工 | 三处问题叠在同一张单上，生成 3 项裁决包 |
-
-`sample/sample-data.json` 里每张单带 `expect` 字段，写明应判结果与触发关卡。
-
-## 14 关从哪来
-
-分三层，一关对应一张验收卡，每条判据带编号（如 `S7-J1-02`），可单独引用、单独判分：
-
-- **抽取与核验 S1–S5**：合同要素、用款申请与提款计划、交易合同与发票、受托支付对象、发票查验
-- **判定 S6–S10**：用途合规与泛词、金额与方向、日期与期限、交易对手与关联方、累计发放与限额
-- **治理与留痕 S11–S14**：差异清单、结论与署名、抽检与自优化回写、例外与人工裁决包
-
-点右栏任意一关，抽屉里给出该关判据编号、判据原文摘要、本单取值、依据坐标；中栏「抽取要素·证据坐标」每个字段都能指回原文位置。
-
-## 怎么用（交互）
-
-- 左侧点单号切单，或直接按 `1` `2` `3`
-- 中栏紫色坐标为可点按钮：弹出该条款原文摘要与本单取值，两者不一致时提示以原件为准
-- 判据抽屉里每条「依据」同样可点，一路回到原文
-- 右栏点任一关展开判据；标红或标黄的关在抽屉底部可直接裁决：**维持原判 / 判为可接受 / 转专家**
-- 裁决后该关变色、顶部结论与左侧队列标签同步重算，并记下裁决时间
-- 右栏底部「出审单结论」生成结论页：未过的关、已裁决项、下一步动作
-- 键盘：`↑` `↓` 选关，`Enter` 打开，`Esc` 关闭
-
-## 前后台
-
-前台顶栏右上「后台管理」进后台；后台左侧九个模块：
-
-- **概览**：在审单据、启用规则、可用模型、在线 Harness，生效阈值与最近操作
-- **单据管理**：单据列表与状态流转
-- **规则库**：14 关逐关启停，S10 累计上限、S11 差异容差可改
-- **原文库**：18 条样本原文的核验状态
-- **模型接口**：每个模型可配 Base URL、模型 ID、Key、温度、Max Tokens、超时、重试，带连通测试
-- **能力路由**：要素抽取 / 判据判定 / 原文比对 / 结论生成 / 裁决建议，各指定主用与备用模型，主用失败降级
-- **Harness 集成**：DSH Harness、ACP Agent、HTTP Agent 三种接入位与承载能力
-- **裁决台账**：前台裁决留痕，可导出 JSON
-- **审计日志**：后台每次改动留一条
-- **系统设置**：判单口径、配置版本归档、配置导入导出
-
-联动是双向的：后台把累计上限从 100% 调到 90%，前台压线那单立刻从「可过」变「退回」；后台停用某关，前台该关显示「后台已停用」并按不适用跳过；前台裁决后，后台台账立即多一条记录。
+Linux / macOS 用 `bash deploy/install.sh`、`bash deploy/start.sh`。
 
 ## 目录
 
-```
-委托贷款审单台.html   前台成品，单文件
-审单后台.html         后台成品，单文件
-p1.txt … p12.txt      前台分段源码
-a1.txt … a12.txt      后台分段源码
-build.py              前台拼接与结构自检
-build_admin.py        后台拼接与结构自检
-checkjs.py            抽取页面 JS，node --check 校验语法
-gen_a/b/c.py          生成样本单据与 JSON
-sample/               合同/发票/流水 CSV + sample-data.json + 说明
-```
+    index.html app.css app.js   前台：案件列表、建案、上传、结论、14 关、技能配置
+    server/                     后端：app.py 路由、api.py 案件、api_ext.py 配置、rules.py 判定、extract.py 抽取、parse.py OCR/解析、store.py 数据层
+    deploy/                     部署：schema.sql 建表、init_db.py 初始化、migrate_json.py 迁移、selftest.py 自检、install/start 脚本、nginx 与 systemd 样例
+    docs/schema.md              数据表字典
+    demo/                       旧版样本台（静态样本数据）
+    sample/                     样本 CSV、sample-data.json 与可上传的测试件
 
-## 重建
+## 14 关
 
-```bash
-python build.py        # 由 p1–p12 生成前台 HTML
-python build_admin.py  # 由 a1–a12 生成后台 HTML
-python checkjs.py      # 校验前台 JS 语法，期望 RC 0
-```
+S1 合同字段抽取与证据坐标 · S2 用款申请与提款计划 · S3 交易合同与发票 · S4 受托支付对象核验 · S5 发票查验 · S6 用途合规与禁泛词 · S7 金额与方向 · S8 日期与期限 · S9 交易对手与关联方 · S10 累计发放与限额 · S11 差异清单 · S12 结论与署名 · S13 抽检与自优化回写 · S14 例外与人工裁决包。
 
-## 声明
+每关可在前台「技能配置」里启停，改完即时生效；阈值（累计发放上限、金额容差）同样在线可调。
 
-所有机构名、公司名、单号、金额均为虚构示例；受托人统一写作「示例银行」，不对应任何真实机构。本项目是交互原型，不构成业务规则、合规口径或任何机构的政策意见。
+## 数据
 
+SQLite，默认 `<DOCX_DATA>/docx.db`，源文件在 `<DOCX_DATA>/files/<案件>/`。九张表：`cases`、`case_files`、`extractions`、`gate_results`、`skills`、`model_endpoints`、`adjudications`、`settings`、`audit`，字段与关系见 [docs/schema.md](docs/schema.md)。
+
+旧版目录式案件用 `python deploy/migrate_json.py` 导入。
+
+## 接口
+
+    GET  /health                 GET  /cases            POST /cases
+    GET  /cases/{id}             POST /cases/{id}/files?name=
+    POST /cases/{id}/run         POST /cases/{id}/config
+    POST /cases/{id}/adjudicate  GET  /cases/{id}/files/{fid}
+    GET  /skills                 POST /skills/{id}
+    GET  /settings               POST /settings/rules|routing|harness
+    GET  /models                 POST /models/{id}
+    GET  /audit?limit=
+
+## 部署形态
+
+接口只监听 `127.0.0.1`，前台静态页与 `/docx-api/` 反代挂在 nginx 子路径下，工作台根路径不受影响；样例见 `deploy/nginx-docx.conf`，常驻用 `deploy/docx-api.service`。
+
+![桌面端案件详情](docs/img/desktop-case.png)
+
+## 能力边界
+
+- OCR 与解析在本地完成，源文件不出机器；识别质量取决于扫描清晰度。
+- 规则引擎给出结论与差异，模型只做复核建议，署名与最终裁决由人完成。
+- S5 发票真伪未接税务查验接口，只记发票号码并标「未核」。
+- S13 无抽检样本时不触发回写，结果标 `na`，不伪造结论。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。样本与测试件均为虚构数据，机构名统一写「示例银行」。

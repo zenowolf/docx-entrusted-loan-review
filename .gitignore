@@ -1,11 +1,8 @@
-_shot/
+﻿__pycache__/
+*.pyc
 *.zip
-__pycache__/
-neutralize.py
-mk_ux.py
-mk_ux2.py
 *.bak
-*.bak.html
-_admin.js
-_front.js
-_seed.html
+*.db
+server/_svc.log
+server/_svc.err
+data/

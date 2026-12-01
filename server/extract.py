@@ -1,0 +1,55 @@
+import re
+MONEY = {'合同金额', '价税合计', '申请金额', '放款金额'}
+UNIT = {'亿': 100000000, '万': 10000, '元': 1}
+PATS = [
+ ('合同金额', [r'合同(?:总)?金额[^0-9\n]{0,12}([\d,，\.]+)\s*(亿|万|元)?']),
+ ('借款人', [r'借款人\s*[:：]?\s*([^\s，,。;；]{2,40})']),
+ ('委托人', [r'委托人\s*[:：]?\s*([^\s，,。;；]{2,40})']),
+ ('用途', [r'(?:合同)?用途\s*[:：]?\s*([^\n]{2,40})']),
+ ('发票号码', [r'发票号码\s*[:：]?\s*(\d{8,20})']),
+ ('价税合计', [r'价税合计[^0-9\n]{0,12}([\d,，\.]+)\s*(亿|万|元)?']),
+ ('销货方', [r'(?:销货方|销售方|收款方|收款人)\s*[:：]?\s*([^\s，,。;；]{2,40})']),
+ ('购买方', [r'购买方\s*[:：]?\s*([^\s，,。;；]{2,40})']),
+ ('品名', [r'(?:品名|货物名称|项目名称)\s*[:：]?\s*([^\n]{1,40})']),
+ ('签订日', [r'(?:签订日期|签约日期|签署日期)\s*[:：]?\s*(\d{4}[-年/]\d{1,2}[-月/]\d{1,2})']),
+ ('利率', [r'利率\s*[:：]?\s*([\d\.]+)\s*%']),
+ ('受托支付比例', [r'受托支付(?:比例)?\s*[:：]?\s*([\d\.]+)\s*%']),
+ ('期限', [r'期限\s*[:：]?\s*(\d{1,3})\s*(?:个月|月)']),
+ ('申请金额', [r'(?:本次)?申请(?:金额|额)\s*[:：]?\s*([\d,，\.]+)\s*(亿|万|元)?']),
+ ('放款金额', [r'(?:已发放|已放款|放款金额)[^0-9\n]{0,12}([\d,，\.]+)\s*(亿|万|元)?']),
+]
+def to_yuan(s, unit):
+    s = (s or '').replace(',', '').replace('，', '')
+    try:
+        return int(round(float(s) * UNIT.get(unit or '', 1)))
+    except Exception:
+        return None
+def line_of(text, pos):
+    a = text.rfind('\n', 0, pos) + 1
+    b = text.find('\n', pos)
+    if b < 0:
+        b = len(text)
+    return text[a:b].strip()[:160]
+def extract(files):
+    hits = {}
+    for f in files:
+        for pg, text, kind in f['pages']:
+            if not text:
+                continue
+            for name, pats in PATS:
+                for p in pats:
+                    for m in re.finditer(p, text):
+                        if name in MONEY:
+                            v = to_yuan(m.group(1), m.group(2) if m.lastindex and m.lastindex >= 2 else '')
+                        else:
+                            v = m.group(1).strip()
+                        if v in (None, ''):
+                            continue
+                        hits.setdefault(name, []).append({
+                            'v': v, 'raw': m.group(0), 'file': f['name'],
+                            'fid': f['id'], 'page': pg, 'kind': kind,
+                            'quote': line_of(text, m.start())})
+    return hits
+def first(h, k):
+    a = h.get(k) or []
+    return a[0]['v'] if a else None
