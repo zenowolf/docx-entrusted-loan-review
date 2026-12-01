@@ -36,10 +36,11 @@ main{--lw:280px;--sh:26vh;flex:1;display:grid;grid-template-columns:var(--lw) 12
 body.dragging{user-select:none}
 aside{overflow:auto;border-right:1px solid var(--line)}
 #gates{border-right:0;border-left:1px solid var(--line);min-width:0;position:relative;transition:transform .2s ease}
-#gateGrip{position:absolute;left:0;top:0;bottom:0;width:9px;cursor:pointer;z-index:3;background:transparent}
+#gateGrip{position:absolute;left:0;top:0;bottom:0;width:16px;cursor:pointer;z-index:3;background:transparent}
 #gateGrip::before{content:"";position:absolute;left:3px;top:0;bottom:0;width:1px;background:transparent}
-#gateGrip::after{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:3px;height:38px;border-radius:2px;background:#dcdcd8}
-#gateGrip:hover::after{background:var(--red)}
+#gateGrip::after{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:4px;height:56px;border-radius:2px;background:#c6c6c0;box-shadow:0 0 0 2px #fff}
+#gateGrip:hover::after,#gateGrip:active::after{background:var(--red)}
+#gateGrip::marker{content:none}
 body.gateShut main{grid-template-columns:var(--lw) 12px minmax(0,1fr) 0}
 body.gateShut #gates{transform:translateX(100%);overflow:hidden}
 #gateTab{position:fixed;right:0;top:50%;transform:translateY(-50%);width:22px;height:88px;border-radius:4px 0 0 4px;background:rgba(219,0,17,.82);color:#fff;font-size:11px;writing-mode:vertical-rl;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:9;user-select:none;letter-spacing:1px}
@@ -182,7 +183,7 @@ body.gateShut #gateTab{display:flex}
   </section>
   <aside id="gates">
     <div class="pane-h">14 关结果</div>
-    <div id="gateGrip" title="往右收起"></div>
+    <div id="gateGrip" role="button" aria-label="收起 14 关" title="点这里往右收起"></div>
     <div id="gateList"></div>
     <div id="link"></div>
   </aside>
