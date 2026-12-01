@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -20,17 +20,34 @@ body{transform-origin:top left}
 .step{font-size:13px;color:var(--ink2);border:1px solid var(--line);padding:3px 10px;border-radius:2px}
 .step.on{color:#fff;background:var(--red);border-color:var(--red)}
 .step.done{color:var(--red);border-color:var(--red)}
-main{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 360px;min-height:0}
+main{--lw:280px;--sh:26vh;flex:1;display:grid;grid-template-columns:var(--lw) 12px minmax(0,1fr) 360px;min-height:0}
+#split{position:relative;cursor:col-resize;touch-action:none;background:#fff}
+#split::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--line)}
+#split:hover::before,#split.on::before{width:2px;background:var(--red)}
+#split .grab{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:34px;border-radius:2px;background:#dcdcd8}
+#split:hover .grab,#split.on .grab{background:var(--red)}
+.lwTip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10.5px;padding:1px 5px;border-radius:2px;opacity:0;transition:opacity .12s;pointer-events:none;white-space:nowrap}
+#split.on .lwTip,#hsplit.on .lwTip{opacity:1}
+#hsplit{position:relative;height:12px;flex:none;cursor:row-resize;touch-action:none;background:#fff;border-bottom:1px solid var(--line)}
+#hsplit::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;transform:translateY(-50%);background:var(--line)}
+#hsplit:hover::before,#hsplit.on::before{height:2px;background:var(--red)}
+#hsplit .grab{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:4px;width:34px;border-radius:2px;background:#dcdcd8}
+#hsplit:hover .grab,#hsplit.on .grab{background:var(--red)}
+body.dragging{user-select:none}
 aside{overflow:auto;border-right:1px solid var(--line)}
-#gates{border-right:0;border-left:1px solid var(--line);min-width:0;transition:transform .2s ease}
-body.gateShut main{grid-template-columns:280px minmax(0,1fr) 0}
+#gates{border-right:0;border-left:1px solid var(--line);min-width:0;position:relative;transition:transform .2s ease}
+#gateGrip{position:absolute;left:0;top:0;bottom:0;width:9px;cursor:pointer;z-index:3;background:transparent}
+#gateGrip::before{content:"";position:absolute;left:3px;top:0;bottom:0;width:1px;background:transparent}
+#gateGrip::after{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:3px;height:38px;border-radius:2px;background:#dcdcd8}
+#gateGrip:hover::after{background:var(--red)}
+body.gateShut main{grid-template-columns:var(--lw) 12px minmax(0,1fr) 0}
 body.gateShut #gates{transform:translateX(100%);overflow:hidden}
 #gateTab{position:fixed;right:0;top:50%;transform:translateY(-50%);width:22px;height:88px;border-radius:4px 0 0 4px;background:rgba(219,0,17,.82);color:#fff;font-size:11px;writing-mode:vertical-rl;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:9;user-select:none;letter-spacing:1px}
 #gateTab:hover{background:var(--red)}
 body.gateShut #gateTab{display:flex}
-#summary{border-bottom:1px solid var(--line);background:#fff;max-height:26vh;overflow:auto;flex:none}
+#summary{border-bottom:1px solid var(--line);background:#fff;height:var(--sh);overflow:auto;flex:none;min-width:0}
 #summary .sh{padding:5px 12px;font-size:11.5px;color:var(--ink2)}
-#summary table{border-collapse:collapse;font-size:11.5px}
+#summary table{border-collapse:collapse;font-size:11.5px;min-width:640px}
 #summary th,#summary td{border-bottom:1px solid var(--line);border-right:1px solid #f3f3f1;padding:3px 6px;text-align:left;vertical-align:top;max-width:118px;word-break:break-all}
 #summary th{background:var(--bg);color:var(--ink2);font-weight:400;white-space:nowrap}
 #summary td:first-child,#summary th:first-child{width:74px;white-space:nowrap}
@@ -53,10 +70,10 @@ body.gateShut #gateTab{display:flex}
 .case span{font-size:12px;color:var(--ink2)}
 .tag{font-size:11px;padding:1px 6px;border-radius:2px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
 .tag.pass{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.fail{color:var(--bad)}.tag.draft{color:#888}
-#view{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+#view{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
 #bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #bar .name{font-size:13px;color:var(--ink2);margin-right:auto}
-#docwrap{position:relative;flex:1;overflow:auto;padding:14px;display:flex;align-items:flex-start;justify-content:center;touch-action:pinch-zoom pan-x pan-y}
+#docwrap{position:relative;flex:1;min-height:0;overflow:auto;padding:14px;display:flex;align-items:flex-start;justify-content:center;touch-action:pinch-zoom pan-x pan-y}
 #stage{position:relative;display:inline-block;line-height:0;max-width:100%}
 #docimg{max-width:100%;height:auto;display:block;background:#fff;box-shadow:0 0 0 1px var(--line)}
 #hl{position:absolute;border:2px solid var(--red);background:rgba(219,0,17,.12);pointer-events:none;display:none;z-index:3}
@@ -85,8 +102,10 @@ body.gateShut #gateTab{display:flex}
 #dlg label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
 #dlg input{width:100%;font:inherit;padding:8px;border:1px solid var(--line)}
 #dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-#files{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);align-items:center}
-.fchip{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:2px;white-space:nowrap;cursor:pointer;color:var(--ink2)}
+#docpane{display:flex;flex-direction:column;flex:1;min-height:0;background:var(--bg)}
+#files{display:flex;gap:2px;padding:0 10px;overflow-x:auto;background:#fafafa;border-bottom:1px solid var(--line);align-items:stretch;flex:none}
+.fchip{font-size:12px;padding:7px 10px;border:0;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;color:var(--ink2);background:transparent}
+.fchip.on{border-bottom-color:var(--red);color:var(--red);background:#fff}
 .fchip.on{border-color:var(--red);color:var(--red);background:#fff5f5}
 .fchip b{color:var(--ink);font-weight:600}
 #link table{width:100%;border-collapse:collapse;font-size:12px}
@@ -102,16 +121,17 @@ body.gateShut #gateTab{display:flex}
 #tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
 #btnList{display:none;font-size:12px}
 @media (max-width:860px){
-  main{grid-template-columns:44% 56%;grid-template-rows:minmax(0,1fr)}
+  main{--lw:34%;grid-template-columns:var(--lw) 10px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   aside{max-height:none;border-right:1px solid var(--line);border-bottom:0}
   #cases{grid-column:1;grid-row:1}
-  #view{grid-column:2;grid-row:1;border-left:1px solid var(--line)}
-  #gates{display:none;grid-column:2;grid-row:1;border-left:1px solid var(--line)}
+  #split{grid-column:2;grid-row:1}
+  #view{grid-column:3;grid-row:1;border-left:0}
+  #gates{display:none;grid-column:3;grid-row:1;border-left:1px solid var(--line)}
   body.tab-gate #view{display:none}
   body.tab-gate #gates{display:block}
-  body.listshut main{grid-template-columns:1fr}
-  body.listshut #cases{display:none}
-  body.listshut #view,body.listshut #gates{grid-column:1}
+  body.listshut main{grid-template-columns:0 0 minmax(0,1fr)}
+  body.listshut #cases,body.listshut #split{display:none}
+  body.listshut #view,body.listshut #gates{grid-column:3}
   #tabs{display:flex}
   #btnList{display:inline-block}
   header{padding:10px 12px;gap:8px}
@@ -141,6 +161,7 @@ body.gateShut #gateTab{display:flex}
     <div class="pane-h">案件 <button class="btn pri" id="btnNew">新建</button></div>
     <div id="caseList"></div>
   </aside>
+  <div id="split" title="拖动调整左右宽度，双击复位"><span class="grab"></span><span class="lwTip"></span></div>
   <section id="view">
     <div id="tabs"><button class="on" data-tab="doc">原件</button><button data-tab="gate">14 关</button></div>
     <div id="bar">
@@ -151,17 +172,21 @@ body.gateShut #gateTab{display:flex}
       <button class="btn pri" id="btnRun" disabled>跑审核</button>
       <input type="file" id="fileIn" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xlsm,.csv" style="display:none">
     </div>
-    <div id="files"></div>
     <div id="summary"></div>
-    <div id="docwrap"><div id="stage"><img id="docimg" alt=""><div id="boxes"></div><div id="hl"></div></div></div>
+    <div id="hsplit" title="上下拖动调整汇总表高度，双击复位"><span class="grab"></span><span class="lwTip"></span></div>
+    <div id="docpane">
+      <div id="files"></div>
+      <div id="docwrap"><div id="stage"><img id="docimg" alt=""><div id="boxes"></div><div id="hl"></div></div></div>
+    </div>
     <div id="quote">点右侧任一关，或点证据行，原件会跳到对应页并框出那一行。</div>
   </section>
   <aside id="gates">
-    <div class="pane-h">14 关结果 <button class="btn" id="gateClose" title="滑到右边收起" style="margin-left:auto;font-size:11px;padding:2px 8px">▸</button></div>
+    <div class="pane-h">14 关结果</div>
+    <div id="gateGrip" title="往右收起"></div>
     <div id="gateList"></div>
     <div id="link"></div>
   </aside>
-  <div id="gateTab" title="展开 14 关">14 关</div>
+  <div id="gateTab" style="display:none" title="展开 14 关">14 关</div>
 </main>
 <div id="mask"><div id="dlg">
   <h3>新建案件</h3>
@@ -345,12 +370,13 @@ const ZMIN=0.25,ZMAX=5;
 function applyDoc(){
   const img=$('#docimg'),w=$('#docwrap');
   if(!S.imgOk||!img.naturalWidth){return}
-  const rw=Math.max(160,w.clientWidth-28);
-  const ow=img.clientWidth||rw,oh=img.clientHeight||1;
+  const aw=Math.max(120,w.clientWidth-20),ah=Math.max(120,w.clientHeight-20);
+  const fit=Math.min(aw/img.naturalWidth,ah/img.naturalHeight);
+  const ow=img.clientWidth||img.naturalWidth*fit,oh=img.clientHeight||img.naturalHeight*fit;
   const cx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,ow);
   const cy=(w.scrollTop+w.clientHeight/2)/Math.max(1,oh);
-  img.style.maxWidth=DZ>1?'none':'100%';
-  img.style.width=Math.round(rw*DZ)+'px';
+  img.style.maxWidth='none';
+  img.style.width=Math.max(48,Math.round(img.naturalWidth*fit*DZ))+'px';
   img.style.height='auto';
   drawFields();
   requestAnimationFrame(()=>{
@@ -415,26 +441,13 @@ function renderSummary(){
   const h=$('#summary'),ex=(S.cur&&S.cur.extraction)||{},fs=(S.cur&&S.cur.files)||[];
   if(!S.cur||!fs.length){h.innerHTML='';return}
   const st={};((S.cur.review||{}).stages||[]).forEach(x=>st[x.id]=x);
-  const narrow=window.matchMedia('(max-width:860px)').matches;
-  let s=narrow?'<div class="sh">识别汇总（点一行跳到该件原件）</div><div class="mlist">'
-    :'<div class="sh">识别汇总：字段在各附件的取值 → 映射关卡 → 结论</div><table><tr><th>字段</th>'
-      +fs.map(f=>'<th>'+esc(shortN(f.name))+'</th>').join('')+'<th>映射</th><th>结论／说明</th></tr>';
+  let s='<div class="sh">识别汇总：字段在各附件的取值 → 映射关卡 → 结论（点格子跳原件）</div><table><tr><th>字段</th>'
+    +fs.map(f=>'<th>'+esc(shortN(f.name))+'</th>').join('')+'<th>映射</th><th>结论／说明</th></tr>';
   ROWS.forEach(r=>{
     const hits=ex[r[0]]||[],ids=[];hits.forEach(x=>{if(ids.indexOf(x.fid)<0)ids.push(x.fid)});
     if(!hits.length)return;
     const gs=(FG[r[0]]||[]).map(g=>st[g]).filter(Boolean);
     const bad=gs.filter(z=>z.status!=='pass')[0];
-    if(narrow){
-      const parts=ids.map(fid=>{
-        const f=fs.find(z=>z.id===fid)||{name:''};
-        return hits.filter(x=>x.fid===fid).map(x=>(r[2]?money(x.v):x.v)+'·'+shortN(f.name)).join('、');
-      });
-      s+='<div class="mrow" data-fid="'+esc(ids[0])+'" data-k="'+esc(r[0])+'"><b>'+esc(r[1])+'</b>'
-        +'<span>'+esc(parts.join(' ｜ '))+'</span><span class="'+(bad?'isno':'isok')+'">'
-        +(bad?bad.id:(gs[0]?gs[0].id+'✓':''))+'</span></div>';
-      if(bad)s+='<div class="mnote">'+esc(bad.note)+'</div>';
-      return;
-    }
     s+='<tr><td>'+esc(r[1])+'</td>';
     fs.forEach(f=>{
       const hs=hits.filter(x=>x.fid===f.id);
@@ -448,7 +461,7 @@ function renderSummary(){
     const note=bad?bad.id+'：'+bad.note:(gs[0]?gs[0].id+'：'+gs[0].note:'—');
     s+='<td>'+mark+'</td><td style="max-width:250px;white-space:normal">'+esc(note)+'</td></tr>';
   });
-  h.innerHTML=s+(narrow?'</div>':'</table>');
+  h.innerHTML=s+'</table>';
   h.querySelectorAll('.c,.mrow').forEach(el=>el.onclick=()=>{
     const arr=ex[el.dataset.k]||[];
     const hit=arr.find(x=>x.fid===el.dataset.fid)||arr[0];
@@ -502,8 +515,54 @@ function jumpTo(h){
   const img=$('#docimg'),go=()=>{drawFields();place(h.box)};
   if(img.complete&&img.src)go();else img.onload=go;
 }
-$('#gateClose').onclick=()=>{document.body.classList.add('gateShut');applyDoc()};
-$('#gateTab').onclick=()=>{document.body.classList.remove('gateShut');applyDoc()};
+/* 左右与上下分隔条：可拖动调宽/调高，双击复位，尺寸记住 */
+(function(){
+  const m=document.querySelector('main'),v=$('#view');
+  const sp=$('#split'),hs=$('#hsplit');
+  let lw=0,sh=0,d1=null,d2=null;
+  const defLw=()=>window.matchMedia('(max-width:860px)').matches?Math.round(innerWidth*0.34):280;
+  const defSh=()=>Math.round(innerHeight*0.26);
+  function setLw(px,tip){
+    const max=Math.round(innerWidth*0.55);
+    lw=Math.max(110,Math.min(max,Math.round(px)));
+    m.style.setProperty('--lw',lw+'px');
+    const t=sp.querySelector('.lwTip');if(t)t.textContent=lw+' px';
+    if(tip&&typeof applyDoc==='function')applyDoc();
+  }
+  function setSh(px,tip){
+    const max=Math.max(70,v.clientHeight-140);
+    sh=Math.max(44,Math.min(max,Math.round(px)));
+    v.style.setProperty('--sh',sh+'px');
+    m.style.setProperty('--sh',sh+'px');
+    const t=hs.querySelector('.lwTip');if(t)t.textContent=sh+' px';
+    if(tip&&typeof applyDoc==='function')applyDoc();
+  }
+  lw=+(localStorage.getItem('wb_lw2')||0)||defLw();setLw(lw,false);
+  sh=+(localStorage.getItem('wb_sh2')||0)||defSh();setSh(sh,false);
+  sp.addEventListener('pointerdown',e=>{lw=Math.round(sp.getBoundingClientRect().left);d1=e.clientX;
+    sp.classList.add('on');document.body.classList.add('dragging');try{sp.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault()});
+  sp.addEventListener('pointermove',e=>{if(d1==null)return;setLw(lw+(e.clientX-d1),true);d1=e.clientX});
+  const end1=()=>{if(d1==null)return;d1=null;sp.classList.remove('on');document.body.classList.remove('dragging');
+    try{localStorage.setItem('wb_lw2',lw)}catch(_){} if(typeof applyDoc==='function')applyDoc()};
+  sp.addEventListener('pointerup',end1);sp.addEventListener('pointercancel',end1);
+  sp.addEventListener('dblclick',()=>{setLw(defLw(),true);try{localStorage.removeItem('wb_lw2')}catch(_){}});
+  hs.addEventListener('pointerdown',e=>{sh=Math.round($('#summary').getBoundingClientRect().height);d2=e.clientY;
+    hs.classList.add('on');document.body.classList.add('dragging');try{hs.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault()});
+  hs.addEventListener('pointermove',e=>{if(d2==null)return;setSh(sh+(e.clientY-d2),true);d2=e.clientY});
+  const end2=()=>{if(d2==null)return;d2=null;hs.classList.remove('on');document.body.classList.remove('dragging');
+    try{localStorage.setItem('wb_sh2',sh)}catch(_){} if(typeof applyDoc==='function')applyDoc()};
+  hs.addEventListener('pointerup',end2);hs.addEventListener('pointercancel',end2);
+  hs.addEventListener('dblclick',()=>{setSh(defSh(),true);try{localStorage.removeItem('wb_sh2')}catch(_){}});
+  window.addEventListener('resize',()=>{if(typeof applyDoc==='function')applyDoc()});
+})();
+function setGateShut(v){
+  document.body.classList.toggle('gateShut',v);
+  const t=$('#gateTab');if(t)t.style.display=v?'flex':'none';
+  if(typeof applyDoc==='function')applyDoc();
+}
+$('#gateGrip').onclick=()=>setGateShut(true);
+$('#gateTab').onclick=()=>setGateShut(false);
+setGateShut(new URLSearchParams(location.search).get('gate')==='0');
 $('#btnNew').onclick=()=>{$('#mask').style.display='flex';$('#fName').focus()};
 $('#btnCancel').onclick=()=>{$('#mask').style.display='none'};
 $('#btnOk').onclick=createCase;
