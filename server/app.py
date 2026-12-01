@@ -133,7 +133,7 @@ def main():
     store.init()
     port = int(os.environ.get('DOCX_PORT', '8787'))
     host = os.environ.get('DOCX_HOST', '127.0.0.1')
-    print('docx-api listening on %s:%d root=%s db=%s' % (host, port, store.ROOT, store.DB_PATH),
+    print('docx-api listening on %s:%d root=%s db=%s' % (host, port, store.ROOT, store.dbinfo()),
           flush=True)
     ThreadingHTTPServer((host, port), H).serve_forever()
 

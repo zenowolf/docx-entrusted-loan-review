@@ -7,3 +7,5 @@ Pillow>=10
 numpy>=1.24
 opencv-python-headless>=4.8
 openpyxl>=3.1
+# PostgreSQL 驱动（存储层从 SQLite 换成 Postgres）
+psycopg[binary]>=3.1

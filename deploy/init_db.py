@@ -1,12 +1,12 @@
-"""建表与初始化：幂等执行 schema.sql，并写入 14 关技能卡与默认设置。
+"""建表与初始化（PostgreSQL）：幂等执行 schema.postgres.sql，并写入 14 关技能卡与默认设置。
 
 用法：
   python deploy/init_db.py
-可选环境变量：DOCX_DATA（数据根，默认 ~/.docx-data）、DOCX_DB（库文件路径）
+连接串：环境变量 DOCX_PGDSN，或数据根下 .pgdsn 文件。
 """
+import json
 import os
 import sys
-import json
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'server'))
@@ -22,21 +22,24 @@ DEFAULT_MODELS = [
 
 
 def main():
-    path = store.init()
+    name = store.init()
     with store._lock, store.conn() as db:
-        for sid, name, grp in rules.CARDS:
-            db.execute('INSERT OR IGNORE INTO skills(id,name,grp,enabled,config_json,updated_at)'
-                       ' VALUES(?,?,?,1,?,?)', (sid, name, grp, '{}', store.now()))
-        for mid, name, base, model, kref, en in DEFAULT_MODELS:
-            db.execute('INSERT OR IGNORE INTO model_endpoints(id,name,base_url,model,key_ref,'
-                       'enabled) VALUES(?,?,?,?,?,?)', (mid, name, base, model, kref, en))
+        for sid, sname, grp in rules.CARDS:
+            db.execute('INSERT INTO skills(id,name,grp,enabled,config_json,updated_at)'
+                       ' VALUES(%s,%s,%s,1,%s,%s) ON CONFLICT (id) DO NOTHING',
+                       (sid, sname, grp, '{}', store.now()))
+        for mid, mname, base, model, kref, en in DEFAULT_MODELS:
+            db.execute('INSERT INTO model_endpoints(id,name,base_url,model,key_ref,enabled)'
+                       ' VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING',
+                       (mid, mname, base, model, kref, en))
         for k, v in cfgstore.DEFAULTS.items():
-            db.execute('INSERT OR IGNORE INTO settings(k,v,updated_at) VALUES(?,?,?)',
-                       (k, json.dumps(v, ensure_ascii=False), store.now()))
-    print('db ready:', path)
-    print('tables:', ', '.join(sorted(
-        r[0] for r in store.conn().execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))))
+            db.execute('INSERT INTO settings(k,v,updated_at) VALUES(%s,%s,%s)'
+                       ' ON CONFLICT (k) DO NOTHING', (k, json.dumps(v, ensure_ascii=False), store.now()))
+        tables = [r['table_name'] for r in db.execute(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema='public'"
+        ).fetchall()]
+    print('db ready:', name)
+    print('tables:', ', '.join(sorted(tables)))
     print('skills:', len(cfgstore.list_skills()), 'models:', len(cfgstore.list_models()))
 
 

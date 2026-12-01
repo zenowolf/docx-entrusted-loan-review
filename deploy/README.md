@@ -69,3 +69,11 @@ Linux / macOS：
 - 后端默认只听 `127.0.0.1`，对外只经 nginx；不要直接暴露端口。
 - 模型 Key 只存引用名（如 `DSH_SECRET_DOCX_LLM_KEY`），不落库、不进前端。
 - 上传文件与数据库都在 `DOCX_DATA` 下，备份这个目录即可。
+
+## 存储层（v2：PostgreSQL）
+
+运行时数据库为 PostgreSQL：`schema.postgres.sql` 建表，`init_db.py` 初始化，`migrate_sqlite.py` 迁移旧 SQLite 库。
+
+- 连接串：环境变量 `DOCX_PGDSN`，或写在数据根下的 `.pgdsn`（不进仓库，不入库）
+- 只回库名不回连接串：`/health` 的 `db` 字段只输出库名，避免口令进日志
+- `schema.sql` 为 SQLite 旧版，仅归档，不再使用
