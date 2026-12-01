@@ -11,6 +11,8 @@ rest=''.join(rd('p%d.txt'%i) for i in range(3,13))
 html=p1+rest
 out=os.path.join(d,'委托贷款审单台.html')
 with open(out,'wb') as f: f.write(html.encode('utf-8'))
+idx=os.path.join(d,'index.html')
+with open(idx,'wb') as f: f.write(html.encode('utf-8'))
 print('OUT',out)
 print('SIZE',len(html.encode('utf-8')))
 print('SCRIPT_OPEN',html.count('<script>'),'SCRIPT_CLOSE',html.count('</script>'))

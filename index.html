@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>委托贷款审单台 · 14 关技能卡</title>
+<style>
+:root{--red:#DB0011;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f3f4f6;--card:#fff;
+--ok:#0B7A53;--bad:#C8102E;--warn:#B45309;--na:#9ca3af;--chi:#f5f3ff;--chi2:#7c3aed}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);
+background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+/* top */
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.brand{font-size:15px;font-weight:700;letter-spacing:.3px}
+.brand i{color:var(--red);font-style:normal}
+.top .meta{display:flex;gap:20px;align-items:baseline;font-size:13px;color:var(--mut);flex:1}
+.top .meta b{color:var(--ink);font-weight:600;font-size:14px}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+.p-ok{color:var(--ok);border-color:#bfe3d6;background:#f0faf6}
+.p-bad{color:var(--bad);border-color:#f5c2cd;background:#fdf2f4}
+.p-warn{color:var(--warn);border-color:#f0dcb5;background:#fffaf0}
+/* layout */
+.wrap{flex:1;display:grid;grid-template-columns:292px 1fr 436px;gap:1px;background:var(--line);overflow:hidden}
+.col{background:var(--card);overflow-y:auto;overflow-x:hidden}
+.col::-webkit-scrollbar{width:8px}
+.col::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px}
+.h{position:sticky;top:0;background:#fff;z-index:5;padding:11px 16px;font-size:12px;font-weight:700;
+letter-spacing:.6px;color:var(--mut);border-bottom:1px solid var(--line);text-transform:uppercase}
+
+/* queue */
+.qi{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.qi:hover{background:#fafafa}
+.qi.on{background:#fff5f6;box-shadow:inset 3px 0 0 var(--red)}
+.qi-t{font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.qi-s{font-size:12.5px;color:var(--ink);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qi-m{font-size:12px;color:var(--mut);margin-top:2px}
+.tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:#f3f4f6;color:var(--mut);flex-shrink:0}
+.tag.t-bad{background:#fdf2f4;color:var(--bad)}
+.tag.t-ok{background:#f0faf6;color:var(--ok)}
+.tag.t-warn{background:#fffaf0;color:var(--warn)}
+/* main blocks */
+.blk{padding:14px 18px;border-bottom:1px solid var(--line)}
+.blk-h{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.5px;margin-bottom:9px}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:6px 10px;font-size:13px}
+.kv dt{color:var(--mut)}
+.kv dd{color:var(--ink);font-weight:500}
+.ev{font-size:11.5px;color:var(--chi2);background:var(--chi);border-radius:4px;padding:1px 6px;
+margin-left:6px;cursor:help;font-weight:500}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tb th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);background:#fafafa}
+table.tb td{padding:6px 8px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* stages */
+.verdict{padding:13px 16px;border-bottom:1px solid var(--line);background:#fafafa}
+.vd-t{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.vd-s{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.5}
+.stage{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;align-items:flex-start}
+.stage:hover{background:#fafafa}
+.sc{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+font-size:11px;font-weight:700;flex-shrink:0;background:#f3f4f6;color:var(--mut)}
+.sc.s-ok{background:#e8f5ef;color:var(--ok)}
+.sc.s-bad{background:#fce8ec;color:var(--bad)}
+.sc.s-warn{background:#fdf3e3;color:var(--warn)}
+.sc.s-na{background:#f3f4f6;color:var(--na)}
+.stage .nm{font-size:13px;font-weight:600;line-height:1.35}
+.stage .ds{font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+.stage .rt{margin-left:auto;font-size:11.5px;white-space:nowrap;font-weight:600;align-self:center}
+.rt.r-ok{color:var(--ok)}.rt.r-bad{color:var(--bad)}.rt.r-warn{color:var(--warn)}.rt.r-na{color:var(--na)}
+/* drawer */
+.mask{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:.18s;z-index:40}
+.mask.on{opacity:1;pointer-events:auto}
+.draw{position:fixed;top:0;right:0;bottom:0;width:540px;max-width:92vw;background:#fff;z-index:50;
+transform:translateX(102%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.12)}
+.draw.on{transform:translateX(0)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+.dh h3{font-size:15px;font-weight:700;line-height:1.35}
+.dh .sub{font-size:11.5px;color:var(--mut);margin-top:3px}
+.dx{margin-left:auto;border:none;background:#f3f4f6;width:28px;height:28px;border-radius:7px;
+cursor:pointer;font-size:15px;color:var(--mut);flex-shrink:0}
+.db{flex:1;overflow-y:auto;padding:14px 18px}
+.jd{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px}
+.jd.bad{border-color:#f5c2cd;background:#fffafb}
+.jd.warn{border-color:#f0dcb5;background:#fffdf7}
+.jd .jid{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--chi2);font-weight:600}
+.jd .jt{font-size:12.5px;margin-top:5px;line-height:1.55}
+.jd .jv{font-size:12px;color:var(--ink);background:#f9fafb;border-radius:5px;padding:6px 9px;margin-top:7px;line-height:1.5}
+.jd .je{font-size:11.5px;color:var(--mut);margin-top:6px}
+.btns{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:9px}
+button.b{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;
+font-weight:600;cursor:pointer;color:var(--ink)}
+button.b:hover{background:#f9fafb}
+button.b.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.b.pri:hover{background:#c00010}
+.ev{display:inline-block;font-size:11px;line-height:1.5;padding:1px 6px;border:1px solid var(--chi2);
+border-radius:4px;color:var(--chi2);background:#fff;cursor:pointer;font-family:inherit;text-align:left}
+.ev:hover{background:var(--chi)}
+.ev:focus-visible{outline:2px solid var(--chi2);outline-offset:2px}
+.evb{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 6px;margin-left:2px;border:1px dashed var(--chi2);
+border-radius:4px;color:var(--chi2);background:#fff;cursor:pointer;font-family:inherit}
+.evb:hover{background:var(--chi)}
+.prog{display:flex;gap:3px;margin-top:9px}
+.prog i{flex:1;height:5px;border-radius:2px;background:#e5e7eb}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}
+.prog i.warn{background:var(--warn)}.prog i.na{background:#d1d5db}
+.adj{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.adj .lb{font-size:11px;color:var(--mut)}
+.adj button{font:inherit;font-size:11.5px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);
+background:#fff;cursor:pointer;color:var(--ink)}
+.adj button:hover{border-color:var(--ink)}
+.adj button.a1{border-color:var(--ok);color:var(--ok)}
+.adj button.a2{border-color:var(--warn);color:var(--warn)}
+.adj button.a3{border-color:var(--chi2);color:var(--chi2)}
+.done{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;
+border-radius:5px;background:var(--chi);color:var(--chi2);border:1px solid #ddd6fe}
+.src{margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.src-h{background:#f9fafb;padding:7px 10px;font-size:11px;color:var(--mut);
+display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.src-b{padding:10px 11px;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
+.src-b b{background:#fff7cc;color:#111827;font-weight:700;padding:0 1px}
+.cbtn{width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--red);
+background:var(--red);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cbtn:hover{filter:brightness(.94)}
+.cbtn.hold{background:#fff;color:var(--red)}
+.cbtn.hold:hover{background:#fff5f5}
+.kh{font-size:11px;color:var(--mut);padding:9px 14px;border-top:1px solid var(--line);line-height:1.7;background:#fff}
+.kh kbd{font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;
+border-radius:4px;background:#fff;color:var(--ink)}
+.cv{margin:0;padding:0;list-style:none}
+.cv li{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.55}
+.cv li:last-child{border:0}
+.cv .n{color:var(--mut);font-size:11px;min-width:24px}
+.tip{font-size:11.5px;color:var(--warn);background:#fffbeb;border:1px solid #fde68a;
+border-radius:6px;padding:7px 9px;margin-top:9px;line-height:1.55}
+</style></head><body>
+<div class="top">
+  <div class="brand">委托贷款审单台 <i>·</i> 14 关技能卡</div>
+  <div class="meta" id="topmeta"></div>
+  <div id="toppill"></div>
+</div>
+<div class="wrap">
+  <div class="col"><div class="h">待审队列</div><div id="qlist"></div></div>
+  <div class="col" id="main"></div>
+  <div class="col" id="side"></div>
+</div>
+<div class="mask" id="mask"></div>
+<div class="draw" id="draw"></div>
+<script>
+const CARDS={
+ S1:{n:"合同字段抽取与证据坐标",g:"抽取与核验",c:5},
+ S2:{n:"用款申请与提款计划",g:"抽取与核验",c:6},
+ S3:{n:"交易合同与发票",g:"抽取与核验",c:6},
+ S4:{n:"受托支付对象核验",g:"抽取与核验",c:7},
+ S5:{n:"发票查验",g:"抽取与核验",c:3},
+ S6:{n:"用途合规与禁泛词",g:"判定",c:5},
+ S7:{n:"金额与方向",g:"判定",c:6},
+ S8:{n:"日期与期限",g:"判定",c:7},
+ S9:{n:"交易对手与关联方",g:"判定",c:6},
+ S10:{n:"累计发放与限额",g:"判定",c:6},
+ S11:{n:"差异清单",g:"治理与留痕",c:5},
+ S12:{n:"结论与署名",g:"治理与留痕",c:7},
+ S13:{n:"抽检与自优化回写",g:"治理与留痕",c:1},
+ S14:{n:"例外与人工裁决包",g:"治理与留痕",c:3}
+};
+const ORD=["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12","S13","S14"];
+const RTXT={pass:"通过",fail:"退回",warn:"转人工",na:"不适用"};
+const RCLS={pass:"ok",fail:"bad",warn:"warn",na:"na"};
+const CASES=[
+{
+ id:"EL-2026-0417", st:"待审", pill:"bad",
+ client:"苏州嘉茂奇通信科技有限公司", borrower:"苏州嘉茂奇智能装备有限公司",
+ bank:"示例银行（中国）苏州分行", ctor:"2026-04-17 至 2027-04-16",
+ amt:"1.00 亿", term:"12 个月", rate:"6.50%", entrust:"100%（全额受托支付）",
+ purpose:"采购生产设备", drawn:"8,000 万", ask:"1.00 亿",
+ verdict:"fail",
+ vs:"S7 退回：已发放 8,000 万 + 本次 1.00 亿 = 1.80 亿，超合同总额 1.00 亿，超出 8,000 万。控制项未过，后续 7 关不再出结论。",
+ stages:[
+ {c:"S1",r:"pass",s:"合同、补充协议齐；金额大小写一致；证据坐标逐项可点开",hits:[
+  {i:"S1-J1-03",t:"金额小写与大写逐字段比对，不一致即记不一致项，不自行取舍",v:"小写 100,000,000.00 ／ 大写「壹亿元整」→ 一致",e:"合同 P3 §2.1"},
+  {i:"S1-J1-08",t:"输出 contract.json，每字段带文件名＋页码＋锚点原文三项坐标",v:"12 个字段坐标齐全，无一字段缺坐标",e:"contract.json 12/12"},
+  {i:"S1-J1-10",t:"证据坐标逐条点开能定位原文页；点不开即该项不通过",v:"抽 3 条点开，3/3 定位到原文页",e:"抽检 3/3"}]},
+ {c:"S2",r:"pass",s:"提款申请在合同有效期内，提款计划与用款进度相符",hits:[
+  {i:"S2-J1-02",t:"提款申请日期须落在合同生效日至到期日之间",v:"申请日 2026-06-10，合同期 2026-04-17 至 2027-04-16 → 在期内",e:"用款申请 P1"}]},
+ {c:"S3",r:"pass",s:"采购合同 3 份合计 1.02 亿，覆盖本次申请",hits:[
+  {i:"S3-J1-04",t:"交易合同金额合计须不小于本次提款金额",v:"3 份合同 4,200 万 + 3,500 万 + 2,500 万 = 1.02 亿 ≥ 1.00 亿",e:"采购合同 P2 各份"}]},
+ {c:"S4",r:"pass",s:"3 个收款对象与合同卖方逐字一致",hits:[
+  {i:"S4-J1-05",t:"收款人账户名须与交易合同卖方名称逐字一致",v:"苏州精工机械有限公司 / 江苏华辰自动化 / 昆山联泰电子 → 3/3 一致",e:"付款清单 P1"}]},
+ {c:"S5",r:"warn",s:"3 张发票：2 张验真通过，1 张查验接口未返回",hits:[
+  {i:"S5-J1-06",t:"发票须逐张验真；验真未返回结果不得判通过",v:"4200 万发票验真通过、3500 万验真通过、2500 万「接口超时」",e:"查验日志 2026-06-10 14:22"}]},
+ {c:"S6",r:"pass",s:"用途为采购生产设备，不属禁止领域，三者指向同一标的",hits:[
+  {i:"S6-J3-02",t:"禁止领域：股本权益性投资、证券与理财、土地出让与房地产开发、置换他行融资，命中即一票否决",v:"合同用途、发票品名、标的名均为「数控加工中心」→ 未命中禁止领域",e:"合同 P4 §4.2；发票品名栏"},
+  {i:"S6-J1-03",t:"合同用途、发票用途、标的名须指向同一具体标的；关键词重合不算对齐",v:"三处均为「数控加工中心（型号 VMC-1160）」，型号一致 → 对齐",e:"合同 P4；发票 3 张品名"}]},
+ {c:"S7",r:"fail",s:"累计发放 8,000 万 + 本次 1.00 亿 = 1.80 亿，超合同总额 1.00 亿",hits:[
+  {i:"S7-J1-02",t:"单笔提款金额须不大于合同金额扣减已发放余额",v:"合同 1.00 亿 − 已发放 8,000 万 = 可用 2,000 万；本次申请 1.00 亿 → 超出 8,000 万",e:"合同 P3 §2.1；放款台账 2026-05-28"},
+  {i:"S7-J2-03",t:"累计发放金额须不大于合同总额，按累计口径而非单笔口径",v:"8,000 万 + 1.00 亿 = 1.80 亿 > 1.00 亿 → 超限",e:"放款台账累计列"}]},
+ {c:"S8",r:"na",s:"S7 退回，日期与期限关不启动"},
+ {c:"S9",r:"na",s:"S7 退回，交易对手关不启动"},
+ {c:"S10",r:"na",s:"S7 退回，累计限额关不启动"},
+ {c:"S11",r:"na",s:"待 S8–S10 完成后生成差异清单"},
+ {c:"S12",r:"na",s:"结论待控制项澄清后出"},
+ {c:"S13",r:"na",s:"未到抽检环节"},
+ {c:"S14",r:"na",s:"未产生例外项"}
+]},
+{
+ id:"EL-2026-0409", st:"待审", pill:"ok",
+ client:"无锡恒泰实业集团有限公司", borrower:"无锡恒泰新材料有限公司",
+ bank:"示例银行（中国）无锡分行", ctor:"2026-03-02 至 2027-09-01",
+ amt:"6,000 万", term:"18 个月", rate:"5.20%", entrust:"全额受托支付",
+ purpose:"采购锂电隔膜生产线设备", drawn:"2,000 万", ask:"4,000 万",
+ verdict:"pass",
+ vs:"14 关全部通过。累计发放 2,000 万 + 本次 4,000 万 = 6,000 万，正好等于合同总额，未超限。建议出「通过」结论并署名。",
+ stages:[
+ {c:"S1",r:"pass",s:"合同要素齐，金额大小写一致，坐标 12/12 可点开",hits:[
+  {i:"S1-J1-03",t:"金额小写与大写逐字段比对",v:"60,000,000.00 ／「陆仟万元整」→ 一致",e:"合同 P2 §1.1"},
+  {i:"S1-J1-08",t:"每字段带文件名＋页码＋锚点原文",v:"12 个字段坐标齐全",e:"contract.json 12/12"}]},
+ {c:"S2",r:"pass",s:"提款计划分两期，本次为第二期，与用款进度一致",hits:[
+  {i:"S2-J1-02",t:"提款申请日期须落在合同有效期内",v:"申请日 2026-11-18 → 在期内",e:"用款申请 P1"}]},
+ {c:"S3",r:"pass",s:"设备采购合同 4,150 万，覆盖本次 4,000 万",hits:[
+  {i:"S3-J1-04",t:"交易合同金额合计须不小于本次提款金额",v:"单份 4,150 万 ≥ 4,000 万",e:"采购合同 P2"}]},
+ {c:"S4",r:"pass",s:"2 个收款对象与合同卖方一致",hits:[
+  {i:"S4-J1-05",t:"收款人账户名须与合同卖方名称逐字一致",v:"深圳市新嘉拓自动化技术有限公司 / 东莞阿李自动化股份有限公司 → 2/2 一致",e:"付款清单 P1"}]},
+ {c:"S5",r:"pass",s:"2 张发票全部验真通过",hits:[
+  {i:"S5-J1-06",t:"发票须逐张验真；验真未返回不得判通过",v:"2,600 万 + 1,550 万 → 2/2 验真通过",e:"查验日志 2026-11-18 10:05"}]},
+ {c:"S6",r:"pass",s:"用途为设备采购，三者指向同一型号，无禁泛词",hits:[
+  {i:"S6-J3-02",t:"禁止领域一票否决：股本权益性投资、证券与理财、土地出让与房地产开发、置换他行融资",v:"用途「采购锂电隔膜生产线设备」→ 未命中",e:"合同 P3 §3.4"},
+  {i:"S6-J1-03",t:"合同用途、发票用途、标的名须指向同一具体标的",v:"三处均为「锂电隔膜生产线（双拉线，型号 LZ-2800）」→ 对齐",e:"合同 P3；发票 2 张品名"},
+  {i:"S6-J3-04",t:"禁泛词：落不到具体标的的词判用途泛化，转人工",v:"未出现「货款／杂费／其他」一类泛词",e:"合同 P3 §3.4 原文"}]},
+ {c:"S7",r:"pass",s:"单笔 4,000 万 ≤ 可用 4,000 万；累计 6,000 万 = 合同额",hits:[
+  {i:"S7-J1-02",t:"单笔提款金额须不大于合同金额扣减已发放余额",v:"6,000 万 − 2,000 万 = 可用 4,000 万；本次 4,000 万 → 正好",e:"合同 P2 §1.1；放款台账"},
+  {i:"S7-J2-03",t:"累计发放须不大于合同总额，按累计口径",v:"2,000 万 + 4,000 万 = 6,000 万 = 合同额 → 未超",e:"放款台账累计列"}]},
+ {c:"S8",r:"pass",s:"放款日与到期日均在合同期内，期限 18 个月与合同一致",hits:[
+  {i:"S8-J1-03",t:"放款日须落在合同期内，到期日不得晚于合同到期日",v:"放款 2026-11-20 / 到期 2028-05-19；合同到期 2027-09-01 → 到期日晚于合同到期日",e:"合同 P2 §1.2"}]},
+ {c:"S9",r:"pass",s:"2 个收款方与借款人无股权关联，不属关联交易",hits:[
+  {i:"S9-J2-04",t:"收款方与借款人存在股权或实际控制人关联时须标记关联交易并转人工",v:"工商穿透 2 层，2/2 无共同股东、无共同实际控制人",e:"尽调附件 3"}]},
+ {c:"S10",r:"pass",s:"累计发放触及合同总额上限，无剩余额度",hits:[
+  {i:"S10-J1-05",t:"累计发放触及合同总额时须在结论中显式标注额度用尽",v:"2,000 万 + 4,000 万 = 6,000 万 = 6,000 万 → 额度用尽",e:"放款台账"}]},
+ {c:"S11",r:"pass",s:"抽取值与申报值逐字段比对，差异 0 条",hits:[
+  {i:"S11-J1-02",t:"差异清单须逐字段列抽取值与申报值，含零差异也须出清单",v:"12 个字段逐项比对，差异 0 条",e:"差异清单.jsonl 0 行"}]},
+ {c:"S12",r:"pass",s:"结论「通过」已出，审核人与复核人双署名",hits:[
+  {i:"S12-J1-03",t:"结论须含审核人、复核人、时间三要素，缺一不得出件",v:"审核人 王／复核人 李／2026-11-19 16:40 → 三要素齐",e:"结论页"}]},
+ {c:"S13",r:"pass",s:"本轮抽检抽中本单，判据执行与卡一致",hits:[
+  {i:"S13-J1-01",t:"抽检须回读本单全部判据命中记录，与卡内判据一致才算通过",v:"14 关 38 条判据记录回读，与卡一致 38/38",e:"抽检记录"}]},
+ {c:"S14",r:"na",s:"本次审核未产生例外项，裁决包不启动"}
+]},
+{
+ id:"EL-2026-0423", st:"待审", pill:"warn",
+ client:"苏州嘉茂奇智能装备有限公司", borrower:"苏州嘉茂奇通信科技有限公司",
+ bank:"示例银行（中国）苏州分行", ctor:"2026-08-11 至 2027-08-10",
+ amt:"3,000 万", term:"12 个月", rate:"6.00%", entrust:"全额受托支付",
+ purpose:"采购原材料及支付货款", drawn:"0", ask:"1,200 万",
+ verdict:"warn",
+ vs:"S6 转人工：合同用途写「采购原材料及支付货款」、发票品名只写「货款」、标的名未填——三者无法指向同一具体标的，且「货款」命中禁泛词。金额与期限各关无问题，卡在用途这一关。",
+ stages:[
+ {c:"S1",r:"pass",s:"合同要素齐，金额大小写一致",hits:[
+  {i:"S1-J1-03",t:"金额小写与大写逐字段比对",v:"30,000,000.00 ／「叁仟万元整」→ 一致",e:"合同 P2 §1.1"}]},
+ {c:"S2",r:"pass",s:"首期提款，申请日在合同期内",hits:[
+  {i:"S2-J1-02",t:"提款申请日期须落在合同有效期内",v:"申请日 2026-11-25 → 在期内",e:"用款申请 P1"}]},
+ {c:"S3",r:"warn",s:"采购合同 2 份合计 1,180 万，小于本次申请 1,200 万",hits:[
+  {i:"S3-J1-04",t:"交易合同金额合计须不小于本次提款金额",v:"720 万 + 460 万 = 1,180 万 < 1,200 万 → 缺口 20 万",e:"采购合同 P2 各份"}]},
+ {c:"S4",r:"pass",s:"1 个收款对象与合同卖方一致",hits:[
+  {i:"S4-J1-05",t:"收款人账户名须与交易合同卖方名称逐字一致",v:"苏州嘉茂奇贸易有限公司 → 一致",e:"付款清单 P1"}]},
+ {c:"S5",r:"pass",s:"1 张发票验真通过",hits:[
+  {i:"S5-J1-06",t:"发票须逐张验真",v:"1,180 万 → 验真通过",e:"查验日志 2026-11-25 09:31"}]},
+ {c:"S6",r:"warn",s:"用途「采购原材料及支付货款」落不到具体标的，命中泛词与不对齐",hits:[
+  {i:"S6-J3-02",t:"禁止领域：股本权益性投资、证券与理财、土地出让与房地产开发、置换他行融资，命中即一票否决",v:"「采购原材料及支付货款」→ 未命中禁止领域，但覆盖「及支付货款」这一敞口",e:"合同 P3 §3.4"},
+  {i:"S6-J1-03",t:"合同用途、发票用途、标的名须指向同一具体标的；关键词重合不算对齐",v:"合同「原材料及货款」／发票品名「货款」／标的名「—」→ 三者无法指向同一标的",e:"合同 P3；发票品名栏"},
+  {i:"S6-J3-04",t:"禁泛词：落不到具体标的的词判用途泛化，转人工",v:"命中泛词「货款」（发票品名全文仅「货款」二字）",e:"发票 1 张品名"}]},
+ {c:"S7",r:"pass",s:"单笔 1,200 万 ≤ 可用 3,000 万，累计未超",hits:[
+  {i:"S7-J1-02",t:"单笔提款金额须不大于合同金额扣减已发放余额",v:"3,000 万 − 0 = 可用 3,000 万；本次 1,200 万 → 未超",e:"合同 P2 §1.1"},
+  {i:"S7-J2-03",t:"累计发放须不大于合同总额，按累计口径",v:"0 + 1,200 万 = 1,200 万 < 3,000 万 → 未超",e:"放款台账累计列"}]},
+ {c:"S8",r:"pass",s:"放款日与到期日在合同期内",hits:[
+  {i:"S8-J1-03",t:"放款日须落在合同期内，到期日不得晚于合同到期日",v:"放款 2026-12-01 / 到期 2027-06-30；合同到期 2027-08-10 → 未越界",e:"合同 P2 §1.2"}]},
+ {c:"S9",r:"warn",s:"收款方与借款人同一品牌字号，疑似关联交易，须转人工",hits:[
+  {i:"S9-J2-04",t:"收款方与借款人存在股权或实际控制人关联时须标记关联交易并转人工",v:"收款方「苏州嘉茂奇贸易有限公司」与借款人「苏州嘉茂奇通信科技有限公司」共用字号「嘉茂奇」，工商穿透 2 层未取得股权明细 → 无法排除关联",e:"尽调附件 3（缺失）；工商快照 2026-11-25"}]},
+ {c:"S10",r:"pass",s:"累计 1,200 万，剩余额度 1,800 万",hits:[
+  {i:"S10-J1-05",t:"累计发放触及合同总额时须显式标注额度用尽",v:"1,200 万 < 3,000 万 → 未触发标注",e:"放款台账"}]},
+ {c:"S11",r:"warn",s:"差异清单 2 条：合同金额与申报金额差 20 万；标的名称缺失",hits:[
+  {i:"S11-J1-02",t:"差异清单须逐字段列抽取值与申报值，含零差异也须出清单",v:"①合同金额 3,000 万 / 申报 1,200 万（提示：非差异，为单笔口径）；②标的名称抽取为空 / 申报「—」→ 记 1 条真实差异",e:"差异清单.jsonl 1 行"}]},
+ {c:"S12",r:"na",s:"控制项未清，结论不出"},
+ {c:"S13",r:"na",s:"未到抽检环节"},
+ {c:"S14",r:"pass",s:"例外与人工裁决包已生成，3 项待专家裁决",hits:[
+  {i:"S14-J1-01",t:"存在任一 warn 或 fail 时须生成人工裁决包，逐项列出待裁决事项",v:"3 项：①用途泛词「货款」是否接受 ②关联交易嫌疑是否成立 ③合同缺口 20 万如何处理",e:"裁决包 P1"}]}
+]}];
+const SOURCES={
+ '合同 P2 §1.1':{f:'委托贷款合同（主）',p:'P2',h:'第一条 委托贷款金额',
+  b:'本合同项下委托贷款金额为人民币<b>壹亿元整（小写：￥100,000,000.00）</b>。本合同为可分笔提款合同，各笔提款金额之和不得超过上述金额；单笔提款金额不得大于合同金额扣减已发放余额。'},
+ '合同 P2 §1.2':{f:'委托贷款合同（主）',p:'P2',h:'第一条 期限',
+  b:'合同有效期自 <b>2026 年 4 月 17 日</b> 起至 <b>2027 年 4 月 16 日</b> 止，期限 <b>12 个月</b>。放款日与到期日不得超出上述期间。'},
+ '合同 P2 §1.3':{f:'委托贷款合同（主）',p:'P2',h:'第一条 利率',
+  b:'执行利率按 <b>年利率 6.50%</b> 计收，按月结息。逾期罚息按执行利率上浮 50% 计收。'},
+ '合同 P3 §2.1':{f:'委托贷款合同（主）',p:'P3',h:'第二条 金额与书写',
+  b:'合同金额小写：<b>￥100,000,000.00</b>；大写：<b>壹亿元整</b>。小写与大写不一致的，以大写为准，并记入差异清单，不得择一填写、不得自行改数。'},
+ '合同 P3 §3.4':{f:'委托贷款合同（主）',p:'P3',h:'第三条 委托贷款用途',
+  b:'本合同项下资金仅限用于 <b>采购生产设备</b>，不得挪作他用。不得用于股本权益性投资、证券及理财投资、土地出让与房地产开发、置换他行融资等禁止领域。'},
+ '合同 P4 §4.1':{f:'委托贷款合同（主）',p:'P4',h:'第四条 受托支付',
+  b:'委托人同意采取 <b>全额受托支付</b> 方式，由受托人按委托人指令将贷款资金直接支付至交易合同约定的卖方账户；收款账户名须与交易合同卖方名称逐字一致。'},
+ '合同 P4 §4.2':{f:'委托贷款合同（主）',p:'P4',h:'第四条 用途限制',
+  b:'资金不得用于股本权益性投资、证券与理财、土地出让与房地产开发、置换他行融资。<b>用途表述须与发票品名、标的名指向同一具体标的</b>，不得使用「货款」「周转」等泛化表述。'},
+ '合同 P4；':{f:'委托贷款合同（主）',p:'P4',h:'第四条 用途与支付',
+  b:'用途条款见 §4.1、§4.2：资金用于 <b>采购生产设备</b>；须与发票品名、标的名指向同一具体标的，关键词重合不算对齐。'},
+ '用款申请 P1':{f:'用款申请单',p:'P1',h:'申请要素',
+  b:'编号 YK-2026-0601　申请人 苏州嘉茂奇通信科技有限公司　本次申请金额 <b>人民币 100,000,000.00 元</b>　申请日期 <b>2026 年 6 月 10 日</b>　收款方式 受托支付。'},
+ '采购合同 P2':{f:'交易合同（3 份汇总）',p:'P2 各份',h:'标的与金额',
+  b:'①HT-CG-0417 <b>4,200 万元</b>　②HT-CG-0420 <b>3,500 万元</b>　③HT-CG-0423 <b>2,500 万元</b>；标的均为数控加工中心 VMC-1160。<b>合计 1.02 亿元</b>。'},
+ '付款清单 P1':{f:'受托支付清单',p:'P1',h:'收款对象',
+  b:'<b>苏州精工机械有限公司</b>（尾号 3182）、<b>江苏华辰自动化科技有限公司</b>（尾号 7704）、<b>昆山联泰电子有限公司</b>（尾号 5561）。三户名与交易合同卖方名称逐字一致。'},
+ '放款台账':{f:'放款台账',p:'2026-05-28',h:'累计发放',
+  b:'2026-05-28 已发放 1 笔，金额 <b>8,000 万元</b>，收款人 苏州精工机械有限公司。累计发放 <b>8,000 万元</b>，剩余额度 2,000 万元。'},
+ '查验日志':{f:'发票查验日志',p:'2026-06-10 14:22',h:'逐张验真结果',
+  b:'票号 0442 171x <b>验真通过</b>；0442 182x <b>验真通过</b>；0442 193x <b>接口超时，未返回结果</b>。按未通过处理，不得判通过。'},
+ '工商快照':{f:'工商快照 / 尽调附件',p:'2026-11-25',h:'关联方穿透',
+  b:'苏州嘉茂奇贸易有限公司 与 苏州嘉茂奇通信科技有限公司 <b>共用字号「嘉茂奇」</b>；股权穿透 2 层未取得明细，<b>无法排除关联关系</b>。尽调附件 3 缺失。'},
+ '差异清单':{f:'差异清单',p:'差异清单.jsonl',h:'1 行',
+  b:'字段「标的名称」抽取值为空，申报值「—」，<b>记 1 条真实差异</b>。合同金额 3,000 万 与 申报 1,200 万 非差异，系单笔口径。'},
+ '裁决包':{f:'人工裁决包',p:'P1',h:'3 项待裁决',
+  b:'①用途泛词「货款」是否接受　②关联交易嫌疑是否成立　③合同缺口 20 万如何处理。<b>每项须给出裁决人、裁决意见与依据</b>。'},
+ 'contract.json':{f:'contract.json',p:'12 字段',h:'坐标完整性',
+  b:'共 12 个字段，每字段带「文件名 + 页码 + 锚点原文」三项坐标，<b>12/12 齐全</b>，无一字段缺坐标。'},
+ '抽检':{f:'抽检记录',p:'3/3',h:'坐标可点开率',
+  b:'随机抽 3 条证据坐标逐条点开，<b>3 条均定位到原文页</b>。点不开的按该项不通过处理，不得以「版式问题」放行。'}
+};
+function srcOf(e){
+ let best=null;
+ for(const k in SOURCES){ if(e.indexOf(k)>=0 && (!best || k.length>best.k.length)) best={k:k,v:SOURCES[k]}; }
+ return best;
+}
+
+const DOCS=[
+ {c:"HT-SZ-2026-0417",ct:"主合同 1 份 ＋ 补充协议 1 份",ca:"1.00 亿",cs:"签章齐 · 大小写一致",
+  i:"3 张",ia:"合计 1.02 亿",is:"验真 2/3（1 张接口超时）",
+  f:"2026-04 至 06 对账单",fa:"已发放 1 笔 8,000 万",fs:"余额 4,200 万，流水连续"},
+ {c:"HT-WX-2026-0302",ct:"主合同 1 份",ca:"6,000 万",cs:"签章齐 · 大小写一致",
+  i:"2 张",ia:"合计 4,150 万",is:"验真 2/2",
+  f:"2026-03 至 11 对账单",fa:"已发放 1 笔 2,000 万",fs:"余额 6,000 万，流水连续"},
+ {c:"HT-SZ-2026-0811",ct:"主合同 1 份",ca:"3,000 万",cs:"签章齐 · 大小写一致",
+  i:"1 张",ia:"合计 1,180 万",is:"验真 1/1",
+  f:"新开户",fa:"无往期发放记录",fs:"无流水可比对"}
+];
+let cur=0;
+const $=id=>document.getElementById(id);
+const PCT=[180,100,40];
+const MKEY="elx.mgmt";
+let MCFG=null;
+function mcfg(){
+ if(MCFG) return MCFG;
+ try{ MCFG=JSON.parse(localStorage.getItem(MKEY)||"null"); }catch(e){ MCFG=null; }
+ return MCFG||{};
+}
+function ruleOn(k){ const r=mcfg().rules; return !(r&&r[k]&&r[k].on===false); }
+function cumLimit(){ const t=mcfg().thr; return (t&&t.cumLimit)?+t.cumLimit:100; }
+function mver(){ return mcfg().ver||"—"; }
+function pushAdj(cs,st,act,at){
+ let L=[];
+ try{ L=JSON.parse(localStorage.getItem("elx.adj")||"[]"); }catch(e){ L=[]; }
+ L.unshift({case:cs,stage:st,act:act,at:at,who:"审单员"});
+ if(L.length>300) L.length=300;
+ localStorage.setItem("elx.adj",JSON.stringify(L));
+}
+function rTop(){
+ const c=CASES[cur],v=vOf(c);
+ $("topmeta").innerHTML='<span>单号 <b>'+c.id+'</b></span><span>委托人 <b>'+c.client+'</b></span>'
+  +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>'
+  +'<span>生效配置 <b>'+mver()+'</b></span>';
+ const cls=v==="pass"?"p-ok":v==="fail"?"p-bad":"p-warn";
+ const tx=v==="pass"?"建议通过":v==="fail"?"控制项退回":"转人工裁决";
+ $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>'
+  +'<a href="审单后台.html" style="margin-left:10px;font-size:12px;font-weight:600;color:#7c3aed;'
+  +'text-decoration:none;border:1px solid #ddd6fe;background:#f5f3ff;padding:3px 10px;border-radius:999px">后台管理</a>';
+}
+function rQueue(){
+ $("qlist").innerHTML=CASES.map((c,i)=>{
+  const v=vOf(c);
+  const tag=v==="pass"?"t-ok":v==="fail"?"t-bad":"t-warn";
+  const nm=v==="pass"?"可过":v==="fail"?"退回":"待裁决";
+  return '<div class="qi'+(i===cur?' on':'')+'" data-i="'+i+'">'
+   +'<div class="qi-t"><span>'+c.id+'</span><span class="tag '+tag+'">'+nm+'</span></div>'
+   +'<div class="qi-s">'+c.client+'</div>'
+   +'<div class="qi-m">'+c.amt+' · '+c.term+' · 本次 '+c.ask+'</div></div>';
+ }).join("");
+}
+function sc(t,col,l1,l2,l3,l4){
+ return '<div style="border:1px solid var(--line);border-radius:8px;padding:9px 10px">'
+  +'<div style="font-size:10.5px;font-weight:700;color:'+col+';letter-spacing:.5px">'+t+'</div>'
+  +'<div style="font-size:12.5px;font-weight:600;margin-top:4px;line-height:1.35">'+l1+'</div>'
+  +'<div style="font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.45">'+l2+'</div>'
+  +(l3?'<div style="font-size:11.5px;color:var(--ink);margin-top:3px">'+l3+'</div>':'')
+  +(l4?'<div style="font-size:11px;color:var(--mut);margin-top:2px">'+l4+'</div>':'')
+  +'</div>';
+}
+function rMain1(){
+ const c=CASES[cur],d=DOCS[cur];
+ return '<div class="h">输入单据</div>'
+ +'<div class="blk"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+ +sc("合同","var(--red)",d.c,d.ct,d.ca,d.cs)
+ +sc("发票","var(--ok)",d.i,d.ia,d.is,"")
+ +sc("流水单","var(--chi2)",d.f,d.fa,d.fs,"")
+ +'</div></div>'
+ +'<div class="blk"><div class="blk-h">业务要素</div><dl class="kv">'
+ +'<dt>委托人</dt><dd>'+c.client+'</dd>'
+ +'<dt>借款人</dt><dd>'+c.borrower+'</dd>'
+ +'<dt>受托人</dt><dd>'+c.bank+'</dd>'
+ +'<dt>合同期限</dt><dd>'+c.ctor+'</dd>'
+ +'<dt>利率</dt><dd>'+c.rate+'</dd>'
+ +'<dt>受托支付</dt><dd>'+c.entrust+'</dd>'
+ +'<dt>合同用途</dt><dd>'+c.purpose+'</dd></dl></div>';
+}
+function evb(k,t){
+ return '<button class="ev" data-k="'+k+'" onclick="openSrc(this.dataset.k)" title="点开看原文">'+(t||k)+'</button>';
+}
+function rMain2(){
+ const c=CASES[cur],p=PCT[cur];
+ const bc=p>100?"var(--bad)":p===100?"var(--warn)":"var(--ok)";
+ const ov=p>100?'<div style="font-size:11.5px;color:var(--bad);margin-top:6px;font-weight:600">累计已超合同额，超出 '+(p-100)+'%</div>'
+  :(p===100?'<div style="font-size:11.5px;color:var(--warn);margin-top:6px;font-weight:600">累计正好等于合同额：压线通过，不得再出下一笔</div>':'');
+ return '<div class="blk"><div class="blk-h">金额与额度（累计口径）</div><dl class="kv">'
+ +'<dt>合同金额</dt><dd>'+c.amt+'</dd>'
+ +'<dt>已发放</dt><dd>'+c.drawn+'</dd>'
+ +'<dt>本次申请</dt><dd>'+c.ask+'</dd>'
+ +'<dt>累计占比</dt><dd>'+p+'%</dd></dl>'
+ +'<div style="height:7px;border-radius:4px;background:#f3f4f6;margin-top:11px;overflow:hidden">'
+ +'<div style="height:100%;width:'+Math.min(p,100)+'%;background:'+bc+'"></div></div>'+ov+'</div>'
+ +'<div class="blk"><div class="blk-h">抽取要素 · 证据坐标（逐项可点开）</div>'
+ +'<table class="tb"><thead><tr><th>字段</th><th>抽取值</th><th>坐标</th></tr></thead><tbody>'
+ +'<tr><td>合同金额</td><td>'+c.amt+'</td><td>'+evb("合同 P2 §1.1")+'</td></tr>'
+ +'<tr><td>合同期限</td><td>'+c.ctor+'</td><td>'+evb("合同 P2 §1.2")+'</td></tr>'
+ +'<tr><td>执行利率</td><td>'+c.rate+'</td><td>'+evb("合同 P2 §1.3")+'</td></tr>'
+ +'<tr><td>合同用途</td><td>'+c.purpose+'</td><td>'+evb("合同 P3 §3.4")+'</td></tr>'
+ +'<tr><td>受托支付</td><td>'+c.entrust+'</td><td>'+evb("合同 P4 §4.1")+'</td></tr>'
+ +'<tr><td>本次申请额</td><td>'+c.ask+'</td><td>'+evb("用款申请 P1")+'</td></tr>'
+ +'</tbody></table>'
+ +'<div style="font-size:11.5px;color:var(--mut);margin-top:9px;line-height:1.55">坐标格式：文件＋页码＋条款号。点任一坐标弹出该条款原文与本单取值；判据抽屉里的「依据」同样可点。</div></div>'
+ +'<div class="blk"><div style="font-size:12px;color:var(--mut);line-height:1.55">右侧 14 关对应 14 张审单技能卡。点任一行展开该关判据明细；'
+ +'标红或标黄的关可在抽屉里直接裁决（维持原判／判为可接受／转专家），裁决后右栏与顶部结论同步更新。</div></div>';
+}
+function rMain(){ $("main").innerHTML=rMain1()+rMain2(); }
+function ADJ(c){ if(!c.adj) c.adj={}; return c.adj; }
+function sBaseR(c,si){
+ const s=c.stages[si];
+ if(s.c==="S10" && s.r==="pass"){
+  const p=PCT[CASES.indexOf(c)]||0;
+  if(p>cumLimit()) return "fail";
+ }
+ return s.r;
+}
+function effR(c,si){
+ const s=c.stages[si],a=ADJ(c)[si];
+ if(!ruleOn(s.c)) return "na";
+ if(!a) return sBaseR(c,si);
+ if(a.act==="accepted") return "pass";
+ if(a.act==="expert") return "warn";
+ return sBaseR(c,si);
+}
+function vOf(c){
+ const rs=c.stages.map((s,i)=>effR(c,i));
+ if(rs.indexOf("fail")>=0) return "fail";
+ if(rs.indexOf("warn")>=0) return "warn";
+ return "pass";
+}
+function pend(c){ let n=0; c.stages.forEach((s,i)=>{ const r=effR(c,i); if((r==="fail"||r==="warn") && !ADJ(c)[i]) n++; }); return n; }
+function vsum(c,v){
+ const a=Object.keys(ADJ(c)).length;
+ if(!a && v===c.verdict) return c.vs;
+ if(v==="fail") return "存在未通过的控制项，按退回处理；控制项澄清后重审，不出放行结论。";
+ if(v==="warn") return "仍有事项未裁决，裁决未完不得出通过结论。";
+ return "已判关卡全部通过，可出通过结论；签署后归档。";
+}
+function rSide(){
+ const c=CASES[cur],v=vOf(c),vk=RCLS[v],ad=ADJ(c);
+ const nin=c.stages.filter((s,i)=>effR(c,i)!=="na").length;
+ const nf=c.stages.filter((s,i)=>{const r=effR(c,i);return r==="fail"||r==="warn";}).length;
+ const na=Object.keys(ad).length;
+ const prog=c.stages.map((s,i)=>'<i class="'+RCLS[effR(c,i)]+'"></i>').join("");
+ const rows=c.stages.map((s,i)=>{
+  const r=effR(c,i),k=RCLS[r],cd=CARDS[s.c],h=s.hits?s.hits.length:0,a=ad[i],off=!ruleOn(s.c);
+  const flag=a?'<span class="done">'+(a.act==="accepted"?"已裁决 · 放行":a.act==="expert"?"已升级 · 待专家":"已裁决 · 维持")+'</span>':'';
+  const offg=off?'<span style="font-size:11px;font-weight:700;color:#7c3aed">后台已停用</span>':'';
+  return '<div class="stage" data-s="'+i+'" tabindex="0" role="button" aria-label="'+s.c+' '+cd.n+'，结论 '+(off?'已停用':RTXT[r])+'">'
+   +'<div class="sc s-'+k+'">'+s.c+'</div>'
+   +'<div style="flex:1;min-width:0"><div class="nm">'+cd.n+'</div>'
+   +'<div class="ds">'+s.s+(off?' · '+offg:'')+'</div>'+(flag?'<div style="margin-top:4px">'+flag+'</div>':'')+'</div>'
+   +'<div class="rt r-'+k+'">'+(off?'已停用':RTXT[r])+(off?'':(h?' · '+h+'条':''))+'</div></div>';
+ }).join("");
+ const np=pend(c);
+ const btn='<button class="cbtn'+(np?' hold':'')+'" onclick="openConcl()">'
+  +(np?'仍有 '+np+' 关待处理 · 出草稿结论':'出审单结论')+'</button>';
+ $("side").innerHTML='<div class="h">14 关审核链</div>'
+  +'<div class="verdict"><div class="vd-t"><span class="pill p-'+vk+'">'+RTXT[v]+'</span>'
+  +'<span style="font-size:12px;font-weight:400;color:var(--mut)">已判 '+nin+' 关 · 问题 '+nf+' 关'+(na?' · 已裁决 '+na+' 项':'')+'</span></div>'
+  +'<div class="vd-s">'+vsum(c,v)+'</div><div class="prog">'+prog+'</div>'+btn+'</div>'+rows
+  +'<div class="kh"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切单　<kbd>↑</kbd><kbd>↓</kbd> 选关　<kbd>Enter</kbd> 打开　<kbd>Esc</kbd> 关闭</div>';
+}
+const AH={upheld:"维持原判",accepted:"判为可接受",expert:"转专家"};
+let dsi=-1;
+function p2n(n){ return n<10?"0"+n:""+n; }
+function nowStr(){ const d=new Date(); return d.getFullYear()+"-"+p2n(d.getMonth()+1)+"-"+p2n(d.getDate())+" "+p2n(d.getHours())+":"+p2n(d.getMinutes()); }
+function on(){ $("draw").classList.add("on"); $("mask").classList.add("on"); }
+function curVal(k){
+ const c=CASES[cur];
+ const m={"合同 P2 §1.1":c.amt,"合同 P2 §1.2":c.ctor,"合同 P2 §1.3":c.rate,"合同 P3 §3.4":c.purpose,
+  "合同 P4 §4.1":c.entrust,"用款申请 P1":c.ask,"合同 P3 §2.1":c.amt};
+ for(const x in m){ if(k.indexOf(x)>=0) return m[x]; }
+ return "见本单抽取要素表";
+}
+function openDraw(si){
+ dsi=si;
+ const c=CASES[cur],s=c.stages[si],cd=CARDS[s.c],r=effR(c,si),k=RCLS[r];
+ const hs=s.hits||[],a=ADJ(c)[si];
+ let h='<div class="dh"><div><h3>'+s.c+' · '+cd.n+'</h3>'
+  +'<div class="sub">'+cd.g+' · 卡内 '+cd.c+' 条判据 · 本单判 '+hs.length+' 条 · 本关结论 '+RTXT[r]+(a?'（人工裁决）':'')+'</div></div>'
+  +'<button class="dx" onclick="closeDraw()">✕</button></div><div class="db">';
+ if(!hs.length){ h+='<div class="jd"><div class="jt" style="color:var(--mut)">本关未启动：'+s.s+'</div></div>'; }
+ else{
+  h+=hs.map(function(x){
+   const kk=RCLS[x.r||r],src=srcOf(x.e||"");
+   const evl=src?'<button class="evb" data-k="'+x.e+'" onclick="openSrc(this.dataset.k)">'+x.e+' ↗</button>'
+    :'<span>'+(x.e||"—")+'</span>';
+   return '<div class="jd '+(kk==="bad"?"bad":kk==="warn"?"warn":"")+'">'
+    +'<div class="jid">'+x.i+'</div><div class="jt">'+x.t+'</div>'
+    +'<div class="jv">'+x.v+'</div><div class="je">依据：'+evl+'</div></div>';
+  }).join("");
+ }
+ if(s.r==="fail"||s.r==="warn"){
+  h+='<div class="adj"><span class="lb">人工裁决</span>'
+   +'<button class="a1" data-adj="upheld" data-s="'+si+'">维持原判</button>'
+   +'<button class="a2" data-adj="accepted" data-s="'+si+'">判为可接受</button>'
+   +'<button class="a3" data-adj="expert" data-s="'+si+'">转专家</button></div>';
+  if(a) h+='<div style="font-size:11.5px;color:var(--mut);margin-top:7px">当前裁决：'+AH[a.act]+'　'+a.at+'</div>';
+ }
+ h+='</div><div class="btns"><button class="b" onclick="closeDraw()">关闭</button>'
+  +'<button class="b pri" onclick="openConcl()">出结论</button></div>';
+ $("draw").innerHTML=h; on();
+}
+function openSrc(coord){
+ const s=srcOf(coord||"");
+ let h;
+ if(!s){
+  h='<div class="dh"><div><h3>原文定位</h3><div class="sub">'+coord+'</div></div>'
+   +'<button class="dx" onclick="closeDraw()">✕</button></div><div class="db">'
+   +'<div class="jd"><div class="jt">该坐标暂未收入样本原文库（已收 18 条主要条款）。坐标本身有效，原文需调阅影像件。</div></div></div>'
+   +'<div class="btns"><button class="b" onclick="closeDraw()">关闭</button></div>';
+ }else{
+  const v=s.v;
+  h='<div class="dh"><div><h3>'+v.h+'</h3><div class="sub">'+v.f+' · '+v.p+'</div></div>'
+   +'<button class="dx" onclick="closeDraw()">✕</button></div><div class="db">'
+   +'<div class="src"><div class="src-h"><span>原文摘录</span><span>'+v.f+' · '+v.p+'</span></div>'
+   +'<div class="src-b">'+v.b+'</div></div>'
+   +'<div class="jd" style="margin-top:11px"><div class="jid">本单取值</div><div class="jt">'+curVal(coord)+'</div></div>'
+   +'<div class="tip">原文为样本影像件的条款摘录；本单实际抽取值以上方「本单取值」为准，两者不一致时以原件为准并记差异。</div>'
+   +'</div><div class="btns"><button class="b" onclick="closeDraw()">关闭</button></div>';
+ }
+ $("draw").innerHTML=h; on();
+}
+function setAdj(si,act){
+ const c=CASES[cur];
+ const at=nowStr();
+ ADJ(c)[si]={act:act,at:at};
+ pushAdj(c.id,c.stages[si].c,act,at);
+ all(); openDraw(si);
+}
+function openConcl(){
+ const c=CASES[cur],v=vOf(c),vk=RCLS[v],ad=ADJ(c),np=pend(c);
+ const rs=c.stages.map(function(s,i){return{i:i,s:s,r:effR(c,i)};})
+  .filter(function(x){return x.r==="fail"||x.r==="warn";});
+ const adjl=Object.keys(ad).map(function(i){
+  const a=ad[i];
+  return '<li><span class="n">'+c.stages[+i].c+'</span><span>'+AH[a.act]+'　'+a.at+'</span></li>';
+ }).join("");
+ let h='<div class="dh"><div><h3>审单结论</h3><div class="sub">'+c.id+' · '+c.client+'</div></div>'
+  +'<button class="dx" onclick="closeDraw()">✕</button></div><div class="db">'
+  +'<div class="verdict"><div class="vd-t"><span class="pill p-'+vk+'">'+RTXT[v]+'</span>'
+  +'<span style="font-size:12px;color:var(--mut)">'+c.amt+' · 本次 '+c.ask+'</span></div>'
+  +'<div class="vd-s">'+vsum(c,v)+'</div></div>';
+ if(rs.length){
+  h+='<div class="blk-h" style="padding:14px 0 4px">未过的关（'+rs.length+'）</div><ul class="cv">'
+   +rs.map(function(x){return '<li><span class="n">'+x.s.c+'</span><span>'+RTXT[x.r]+' · '+x.s.s+'</span></li>';}).join("")+'</ul>';
+ }
+ if(adjl){
+  h+='<div class="blk-h" style="padding:14px 0 4px">已裁决（'+Object.keys(ad).length+'）</div><ul class="cv">'+adjl+'</ul>';
+ }
+ h+='<div class="blk-h" style="padding:14px 0 4px">下一步</div><ul class="cv">'
+  +'<li><span class="n">1</span><span>'+(v==="fail"?"出退回通知书，列明未通过判据编号与超限金额":"出放行条件，附本单证据坐标清单")+'</span></li>'
+  +'<li><span class="n">2</span><span>'+(np?((mcfg().thr||{}).adjReq===false?'仍有 '+np+' 关未自动通过，按当前口径可带条件签署':'仍有 '+np+' 关未裁决，须裁决完毕再签'):'已可签署')+'</span></li>'
+  +'<li><span class="n">3</span><span>签署人与时间：'+nowStr()+'（原型占位，未接签章）</span></li></ul>'
+  +'<div class="btns"><button class="b" onclick="closeDraw()">返回</button>'
+  +'<button class="b pri" onclick="closeDraw()">签署并归档</button></div>';
+ $("draw").innerHTML=h; on();
+}
+function closeDraw(){ $("draw").classList.remove("on");$("mask").classList.remove("on"); }
+function all(){ rTop();rQueue();rMain();rSide(); }
+$("qlist").addEventListener("click",function(e){
+ const t=e.target.closest(".qi"); if(!t)return;
+ cur=+t.dataset.i; all(); $("main").scrollTop=0; $("side").scrollTop=0;
+});
+$("side").addEventListener("click",function(e){
+ const t=e.target.closest(".stage"); if(!t)return;
+ openDraw(+t.dataset.s);
+});
+$("draw").addEventListener("click",function(e){
+ const a=e.target.closest("[data-adj]");
+ if(a){ setAdj(+a.dataset.s,a.dataset.adj); return; }
+});
+$("mask").addEventListener("click",closeDraw);
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){ closeDraw(); return; }
+ if($("draw").classList.contains("on")) return;
+ if(e.key>="1"&&e.key<="3"){
+  const i=+e.key-1;
+  if(i<CASES.length){ cur=i; all(); $("main").scrollTop=0; $("side").scrollTop=0; }
+  return;
+ }
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  e.preventDefault();
+  const st=Array.prototype.slice.call(document.querySelectorAll("#side .stage"));
+  const i=st.indexOf(document.activeElement);
+  const n=e.key==="ArrowDown"?Math.min(i+1,st.length-1):Math.max(i-1,0);
+  if(st[n]) st[n].focus();
+  return;
+ }
+ if(e.key==="Enter"){
+  const ae=document.activeElement;
+  if(ae&&ae.classList&&ae.classList.contains("stage")){ e.preventDefault(); openDraw(+ae.dataset.s); }
+ }
+});
+all();
+</script>
+</body></html>
