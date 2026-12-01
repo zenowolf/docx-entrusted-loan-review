@@ -2,4 +2,6 @@ _shot/
 *.zip
 __pycache__/
 neutralize.py
+mk_ux.py
+mk_ux2.py
 *.bak

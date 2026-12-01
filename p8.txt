@@ -13,17 +13,18 @@ let cur=0;
 const $=id=>document.getElementById(id);
 const PCT=[180,100,40];
 function rTop(){
- const c=CASES[cur];
+ const c=CASES[cur],v=vOf(c);
  $("topmeta").innerHTML='<span>单号 <b>'+c.id+'</b></span><span>委托人 <b>'+c.client+'</b></span>'
   +'<span>合同额 <b>'+c.amt+'</b></span><span>本次申请 <b>'+c.ask+'</b></span>';
- const cls=c.verdict==="pass"?"p-ok":c.verdict==="fail"?"p-bad":"p-warn";
- const tx=c.verdict==="pass"?"建议通过":c.verdict==="fail"?"控制项退回":"转人工裁决";
+ const cls=v==="pass"?"p-ok":v==="fail"?"p-bad":"p-warn";
+ const tx=v==="pass"?"建议通过":v==="fail"?"控制项退回":"转人工裁决";
  $("toppill").innerHTML='<span class="pill '+cls+'">'+tx+'</span>';
 }
 function rQueue(){
  $("qlist").innerHTML=CASES.map((c,i)=>{
-  const tag=c.verdict==="pass"?"t-ok":c.verdict==="fail"?"t-bad":"t-warn";
-  const nm=c.verdict==="pass"?"可过":c.verdict==="fail"?"退回":"待裁决";
+  const v=vOf(c);
+  const tag=v==="pass"?"t-ok":v==="fail"?"t-bad":"t-warn";
+  const nm=v==="pass"?"可过":v==="fail"?"退回":"待裁决";
   return '<div class="qi'+(i===cur?' on':'')+'" data-i="'+i+'">'
    +'<div class="qi-t"><span>'+c.id+'</span><span class="tag '+tag+'">'+nm+'</span></div>'
    +'<div class="qi-s">'+c.client+'</div>'
