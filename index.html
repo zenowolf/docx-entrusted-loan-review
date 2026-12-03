@@ -6,8 +6,9 @@
 <title>DocX 文鉴审单工作台</title>
 <link rel="manifest" href="/docx/manifest.json">
 <meta name="theme-color" content="#DB0011">
-<link rel="apple-touch-icon" href="/docx/apple-touch-icon.png">
-<link rel="icon" href="/docx/icon-192.png">
+<link rel="apple-touch-icon" href="/docx/assets/apple-touch-icon.png?2">
+<link rel="icon" href="/docx/assets/favicon.ico?2" sizes="any">
+<link rel="icon" type="image/png" href="/docx/assets/icon-192.png?2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DocX 文鉴">
@@ -17,17 +18,17 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:15px/1.6 "Microsoft YaHei",system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:14px;padding:0 16px 0 0;background:var(--red);border-bottom:0;flex-wrap:wrap;min-height:62px}
 body{transform-origin:top left}
-.brand{font-weight:700;font-size:17px;letter-spacing:.5px}
+.brand{display:flex;align-items:center;height:62px}.brand-logo{height:62px;width:auto;display:block}@media (max-width:560px){header{min-height:52px}.brand,.brand-logo{height:52px}}
 .brand i{color:var(--red);font-style:normal}
-.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;color:#fff;align-items:center}
 .uiz{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2)}
 .uiz button{font:inherit;font-size:13px;width:24px;height:24px;line-height:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:2px;cursor:pointer}
 .uiz button:hover{border-color:var(--red);color:var(--red)}
-.step{font-size:13px;color:var(--ink2);border:1px solid var(--line);padding:3px 10px;border-radius:2px}
-.step.on{color:#fff;background:var(--red);border-color:var(--red)}
-.step.done{color:var(--red);border-color:var(--red)}
+.step{font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.10);padding:3px 10px;border-radius:2px}
+.step.on{color:var(--red);background:#fff;border-color:#fff;font-weight:700}
+.step.done{color:#fff;border-color:#fff}
 main{--lw:280px;--gw:440px;flex:1;display:grid;grid-template-columns:var(--lw) 12px minmax(0,1fr) 12px var(--gw);min-height:0}
 #split{position:relative;cursor:col-resize;touch-action:none;background:#fff}
 #split::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--line)}
@@ -202,7 +203,7 @@ body.gateShut #gateTab{display:flex}
 </head>
 <body>
 <header>
-  <div class="brand">DocX <i>·</i> 文鉴审单工作台</div>
+  <div class="brand"><img class="brand-logo" src="/docx/assets/brand-header.png?4" alt="DocX 文鉴"></div>
   <div class="steps">
     <span class="step" id="s1">① 建单</span>
     <span class="step" id="s2">② 上传原件</span>

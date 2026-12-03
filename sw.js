@@ -1,9 +1,9 @@
 /* DocX 文鉴审单工作台 · service worker
    作用：让浏览器给出「安装」入口，并在断网时还能打开壳页。
    策略：页面与静态资源网络优先（保证看到最新版），失败回落缓存；接口请求一律不走缓存。 */
-const CACHE = 'docx-wb-v1';
+const CACHE = 'docx-wb-v2';
 const SHELL = ['/docx/', '/docx/wb.html', '/docx/manifest.json',
-  '/docx/icon-192.png', '/docx/icon-512.png', '/docx/apple-touch-icon.png'];
+  '/docx/assets/icon-192.png', '/docx/assets/icon-512.png', '/docx/assets/apple-touch-icon.png', '/docx/assets/brand-badge.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
